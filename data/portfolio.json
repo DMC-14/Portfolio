@@ -1,0 +1,265 @@
+{
+    "profile": {
+        "name": "Daniel Cabanas",
+        "role": "Multidisciplinary Creative",
+        "status": "Available for creative opportunities",
+        "headline": "Crafting visual stories through Blender, Animation, Photography, & Design.",
+        "heroBio": "I'm Daniel Cabanas \u2014 a multidisciplinary visual artist bridging digital dimensions and physical realities with a minimalist focus on composition, lighting, and texture.",
+        "about1": "Hi! My name is Daniel. I am a visual artist bridging the gap between digital dimensions and physical realities. With a foundation in traditional photography and graphic design, I've expanded my toolkit to include 3D modeling in Blender and animation.",
+        "about2": "My approach is deeply rooted in minimalism\u2014stripping away the unnecessary to let the core message shine. Whether framing a photograph or rendering a 3D scene, I focus on composition, lighting, and texture.",
+        "email": "cabanasdaniel395@gmail.com",
+        "portrait": "images/optimized/pf.jpg",
+        "capabilities": [
+            "3D Modeling & Rendering",
+            "Editorial Photography",
+            "UI/UX Prototyping"
+        ],
+        "tools": [
+            "Blender",
+            "Adobe Lightroom",
+            "GitHub"
+        ]
+    },
+    "projects": [
+        {
+            "id": 1,
+            "index": "01",
+            "title": "Virtual Campus",
+            "category": "blender",
+            "categoryLabel": "3D / Blender",
+            "image": "images/optimized/VS_cover.jpg",
+            "description": "Minimalist architectural visualization.",
+            "tags": [
+                "Blender",
+                "ArchViz",
+                "Lighting"
+            ],
+            "link": "https://dmc-14.github.io/Virtual_Campus/",
+            "video": "",
+            "credits": "",
+            "gallery": []
+        },
+        {
+            "id": 2,
+            "index": "02",
+            "title": "Murto",
+            "category": "animation",
+            "categoryLabel": "Animation",
+            "image": "images/optimized/MURTO_poster.jpg",
+            "description": "Story in motion.",
+            "tags": [
+                "Direction",
+                "Animation",
+                "Short Film"
+            ],
+            "link": "https://youtu.be/wp4hLzjyAv4",
+            "video": "",
+            "credits": "Director: Daniel Cabanas | Production: Jennilyn Araez, Neil Tupas, Joshua Castrosanto, & Jun Ray Dela Torre",
+            "gallery": [],
+            "glb": "",
+            "details": "Murto is a short story of a normal boy with a miserable life, clumsy, bullied, alone, and often discouraged by people around him. Life of him seems suffered, when school classmates doesn't care of him. Sometime in the after noon, when his belt were nowhere to be seen in use for his uniform seemingly missing for no reason and carried on for school with no belt to wear, After class, he is the only one in the room when a strange anomaly wants to play.",
+            "year": ""
+        },
+        {
+            "id": 3,
+            "index": "03",
+            "title": "The Gallery",
+            "category": "photography",
+            "categoryLabel": "Photography",
+            "image": "images/optimized/The_Gallery_cover.jpg",
+            "description": "Exploring shapes in the city.",
+            "tags": [
+                "Editorial",
+                "Urban",
+                "Lightroom"
+            ],
+            "link": "https://dmc-14.github.io/The-Gallery/",
+            "video": "",
+            "credits": "",
+            "gallery": []
+        },
+        {
+            "id": 6,
+            "index": "04",
+            "title": "Editorial Spread",
+            "category": "graphic",
+            "categoryLabel": "Graphic Design",
+            "image": "images/optimized/Spread_cover.jpg",
+            "description": "Magazine layout focused on typography.",
+            "tags": [
+                "Typography",
+                "Editorial",
+                "7 Spreads"
+            ],
+            "link": "",
+            "video": "",
+            "credits": "",
+            "gallery": [
+                "images/1.png",
+                "images/2.png",
+                "images/3.png",
+                "images/4.png",
+                "images/5.png",
+                "images/6.png",
+                "images/7.png"
+            ]
+        },
+        {
+            "id": 1797261265,
+            "index": "05",
+            "title": "The Architecture of Life | Short Documentary | BSEMC",
+            "category": "animation",
+            "categoryLabel": "Animation",
+            "image": "images/uploads/1797262097_POSTER.png",
+            "description": "Documentary Short  in Motion",
+            "tags": [
+                "Blender",
+                "Animation"
+            ],
+            "link": "https://youtu.be/Z28BTGdVPbI",
+            "video": "",
+            "credits": "Daniel .C & Karl .L",
+            "glb": "",
+            "gallery": [],
+            "details": "\"The Architecture of Life\" is a scientific 3D animation exploring the remarkable life cycle of a cashew tree (Anacardium occidentale). From dormant genetic code waiting in stratified soil to cellular expansion, structural lignification, butterfly pollination, and fruit development, witness how nature transforms raw earth and sunlight into an advanced self-sustaining engine.",
+            "year": ""
+        },
+        {
+            "id": 1797273208,
+            "index": "06",
+            "title": "BRGY.ORDINANCE OF PARAISO | BSEMC",
+            "category": "animation",
+            "categoryLabel": "Animation",
+            "image": "images/uploads/1797273208_Untitled-1.png",
+            "description": "In Barangay Fabrica, Sagay City, local vendors operating along a busy national highway created severe road safety hazards, waste management issues, and governance challenges, leaving the designated public market empty.",
+            "details": "To address road safety hazards, improper waste disposal, and local governance issues caused by highway vending in Barangay Fabrica, Sagay City, the community is implementing Barangay Ordinance Number 30 to relocate 90% of roadside vendors into an underutilized public market. The initiative will be launched using the Barangay's annual development fund alongside municipal and national agency support (DILG and DPWH) for infrastructure, before becoming self-sustaining through stall rentals and registration fees. Supported by coordinated enforcement and management across barangay officials, the Market Management Committee, enforcers, vendors, and consumers, the project aims to safeguard livelihoods, restore public order, and serve as a scalable model for sustainable local governance across the region.",
+            "year": "2026",
+            "tags": [
+                "Blender",
+                "Animation"
+            ],
+            "link": "https://youtu.be/dpigu4yYVJw",
+            "video": "",
+            "credits": "Daniel .C & Karl .L",
+            "glb": "",
+            "gallery": []
+        }
+    ],
+    "services": [
+        {
+            "index": "01",
+            "title": "3D Visualization",
+            "description": "Minimalist architectural scenes, product renders, and interactive 3D assets built in Blender.",
+            "deliverables": [
+                "ArchViz",
+                "Product Renders",
+                "GLB Assets"
+            ]
+        },
+        {
+            "index": "02",
+            "title": "Animation & Motion",
+            "description": "Short-form 3D animation, storyboarding, and camera-driven visual storytelling.",
+            "deliverables": [
+                "Short Films",
+                "Motion Studies",
+                "Direction"
+            ]
+        },
+        {
+            "index": "03",
+            "title": "Editorial Photography",
+            "description": "Urban geometry, natural-light portraits, and curated visual series graded in Lightroom.",
+            "deliverables": [
+                "Editorial",
+                "Portraits",
+                "Color Grading"
+            ]
+        },
+        {
+            "index": "04",
+            "title": "Graphic & UI Design",
+            "description": "Typography-led magazine spreads, brand systems, and clean interactive web prototypes.",
+            "deliverables": [
+                "Print Layout",
+                "Brand Identity",
+                "UI/UX"
+            ]
+        }
+    ],
+    "experience": [
+        {
+            "period": "2025",
+            "role": "Photography Contestant \u2014 49th College Press Conference and Awards (COPRE) 2025",
+            "org": "PIA Western Visayas | Iloilo City | November 2025",
+            "summary": "Competed in the Photography category at the 49th College Press Conference and Awards (COPRE) hosted by the Philippine Information Agency (PIA) Western Visayas. Represented the State University of Northern Negros (SUNN) and The Northern Forum in the university\u2019s inaugural participation alongside ~700 student journalists from 78 schools across the region.",
+            "images": [
+                "images/uploads/1797268963_0_590223309_793684440388188_3130306929773994293_n.jpg"
+            ]
+        },
+        {
+            "period": "2026",
+            "role": "Campus Journalist of the Year \u2014 Finalist (10th Campus Press Awards)",
+            "org": "The Spectrum (USLS) | Talisay City | May 2026",
+            "summary": "Named a Campus Journalist of the Year Finalist at The Spectrum\u2019s 10th Campus Press Awards during the 16th The Spectrum Fellowship at Nature\u2019s Village Resort, Talisay City. Represented The Northern Forum (SUNN), which also earned 3rd Place for Best Facebook Page.",
+            "images": [
+                "images/uploads/1797268692_0_690640513_1445431564263772_3897819481244747965_n.jpg",
+                "images/uploads/1797268692_1_690632798_1445431644263764_8812344204202884489_n.jpg",
+                "images/uploads/1797268692_2_687674198_983887641263937_65090525967718003_n.jpg"
+            ]
+        },
+        {
+            "period": "2025",
+            "role": "Most Promising in Photojournalism (ENGLISH) \u2014 13th The Write Start",
+            "org": "Tolentine Star (UNO-R) | Bacolod City | April 2025",
+            "summary": "Awarded Most Promising in Photojournalism (English) at the 13th The Write Start, a two-day campus journalism seminar-workshop hosted by Tolentine Star at the University of Negros Occidental\u2013Recoletos. Represented The Northern Forum\u2019s Technical Team, competing in on-the-spot visual storytelling focused on ethical, truthful journalism in the digital age.",
+            "images": [
+                "images/uploads/1797267908_0_546619593_2467872803613933_6455391128296340630_n.jpg",
+                "images/uploads/1797267908_1_unnamed.png"
+            ]
+        }
+    ],
+    "education": [
+        {
+            "period": "2021-2023",
+            "degree": "Humanities and Social Sciences",
+            "school": "Manapla National High School",
+            "summary": "Understanding human behavior, society, culture, politics, and communication."
+        },
+        {
+            "period": "2023 \u2014 2027",
+            "degree": "Bachelor of Science in Entertainment and Multimedia Computing",
+            "school": "State University of Northern Negros",
+            "summary": "Focused on 3D modeling, digital media production, and interactive web design."
+        }
+    ],
+    "certifications": [
+        {
+            "year": "2025",
+            "title": "Most Promising in Photojournalism (English) \u2014 13th The Write Start",
+            "issuer": "Tolentine Star (UNO-R) | Bacolod City | April 2025",
+            "link": "",
+            "image": "images/uploads/1797267361_unnamed.png"
+        }
+    ],
+    "achievements": [],
+    "heroPhotos": [
+        "images/uploads/1797258028__DSC5283.jpg",
+        "images/uploads/1797258481_DANIEL_CABA__AS_-_BSEMC_-_CCIS1.jpg",
+        "images/uploads/1797258481__DSC7278__1_.jpg",
+        "images/uploads/1797258481_DN-408.jpg"
+    ],
+    "heroCutout": "images/uploads/1797259901_Layer_2.png",
+    "additionalWorks": {
+        "photography": [
+            {
+                "slot": "01",
+                "title": "FIRE GLOW",
+                "category": "Sunset",
+                "engine": "",
+                "description": "",
+                "image": "images/uploads/1797349510__DSC2317.jpg"
+            }
+        ]
+    }
+}

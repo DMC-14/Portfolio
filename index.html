@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daniel Cabanas | Creative Portfolio</title>
+    <script>
+        if (location.protocol.startsWith('http') && (location.port === '' || location.port === '80' || location.port === '443')) {
+            location.replace('index.php' + location.search + location.hash);
+        }
+        (function () {
+            try {
+                if (localStorage.getItem('portfolio-theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="images/optimized/My_Logo.png">
+</head>
+<body class="min-h-screen antialiased selection:bg-[#FF7A00] selection:text-[#0A0A0C] overflow-x-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

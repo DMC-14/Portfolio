@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+data/admin_auth.json
+videos/MURTO.mp4
+.DS_Store
+Thumbs.db
