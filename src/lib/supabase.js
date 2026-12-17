@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import exifr from 'exifr';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -86,13 +87,42 @@ export async function fetchPhotography() {
   return data || [];
 }
 
+// Read EXIF camera metadata from original file BEFORE canvas compression strips it
+export async function extractExifMeta(file) {
+  if (!file) return '';
+  try {
+    const exif = await exifr.parse(file, {
+      pick: ['Make', 'Model', 'FocalLength', 'FNumber', 'ExposureTime', 'ISO'],
+    });
+    if (!exif) return '';
+    const parts = [];
+    if (exif.Model) {
+      const model = String(exif.Model).trim();
+      parts.push(model);
+    }
+    if (exif.FocalLength) parts.push(`${Math.round(exif.FocalLength)}mm`);
+    if (exif.FNumber) parts.push(`f/${Number(exif.FNumber).toFixed(1).replace(/\.0$/, '')}`);
+    if (exif.ExposureTime) {
+      const exp = exif.ExposureTime < 1
+        ? `1/${Math.round(1 / exif.ExposureTime)}s`
+        : `${Number(exif.ExposureTime).toFixed(1).replace(/\.0$/, '')}s`;
+      parts.push(exp);
+    }
+    if (exif.ISO) parts.push(`ISO ${exif.ISO}`);
+    return parts.join(' · ');
+  } catch {
+    return '';
+  }
+}
+
 export async function uploadPhotoSingle(file, meta = {}) {
+  const autoExif = meta.camera_meta ? meta.camera_meta : await extractExifMeta(file);
   const { url, path } = await uploadAsset(file, 'photography');
   const row = {
     title: meta.title || file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '),
     caption: meta.caption || '',
     category: meta.category || 'Street',
-    camera_meta: meta.camera_meta || '',
+    camera_meta: autoExif || '',
     image_url: url,
     storage_path: path,
   };

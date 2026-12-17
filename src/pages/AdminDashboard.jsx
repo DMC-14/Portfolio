@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import SwitchButton from '../components/SwitchButton';
 import {
   deletePhoto,
+  extractExifMeta,
   fetchPhotography,
   isSupabaseConfigured,
   savePortfolioToSupabase,
@@ -660,7 +661,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
                     <h2 className="text-lg font-bold text-on-surface">Batch Upload Photos</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input value={batchCategory} onChange={(e) => setBatchCategory(e.target.value)} placeholder="Category (e.g. Street, Portrait)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                      <input value={batchCamera} onChange={(e) => setBatchCamera(e.target.value)} placeholder="Camera / Lens (optional)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                      <input value={batchCamera} onChange={(e) => setBatchCamera(e.target.value)} placeholder="Camera / Lens (leave blank for Auto-EXIF)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                     </div>
                     <input type="file" accept="image/*" multiple onChange={(e) => setBatchFiles(Array.from(e.target.files || []))} className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                     {batchProgress && (
@@ -679,7 +680,20 @@ export default function AdminDashboard({ data, onDataSaved }) {
                       <input value={singleTitle} onChange={(e) => setSingleTitle(e.target.value)} required placeholder="Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                       <input value={singleCategory} onChange={(e) => setSingleCategory(e.target.value)} placeholder="Category" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                       <input value={singleCamera} onChange={(e) => setSingleCamera(e.target.value)} placeholder="Camera / Lens" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                      <input type="file" accept="image/*" required onChange={(e) => setSingleFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        required
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0] || null;
+                          setSingleFile(f);
+                          if (f) {
+                            const detected = await extractExifMeta(f);
+                            if (detected) setSingleCamera(detected);
+                          }
+                        }}
+                        className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
+                      />
                     </div>
                     <textarea rows="2" value={singleCaption} onChange={(e) => setSingleCaption(e.target.value)} placeholder="Caption (optional)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                     <button type="submit" disabled={saving || !singleFile} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold disabled:opacity-50">
