@@ -164,7 +164,9 @@ export default function App() {
 
   const handleOpenProject = (project) => {
     if (!project) return;
-    if (project.glb) {
+    if (project.category === 'photography' && (!project.gallery || !project.gallery.length)) {
+      window.location.href = '/photography';
+    } else if (project.glb) {
       setActiveModal({ type: 'glb', project });
     } else if (project.gallery?.length) {
       setActiveModal({ type: 'gallery', project });
