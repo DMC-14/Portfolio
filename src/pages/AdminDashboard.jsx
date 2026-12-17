@@ -6,6 +6,7 @@ import {
   deletePhoto,
   extractExifMeta,
   fetchPhotography,
+  updatePhoto,
   isSupabaseConfigured,
   savePortfolioToSupabase,
   supabase,
@@ -55,6 +56,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
   const [batchCategory, setBatchCategory] = useState('Street');
   const [batchCamera, setBatchCamera] = useState('');
   const [batchProgress, setBatchProgress] = useState(null);
+  const [hideNames, setHideNames] = useState(true);
 
   // Profile form state
   const [profileForm, setProfileForm] = useState(data.profile || {});
@@ -239,7 +241,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
     setError('');
     try {
       const created = await uploadPhotoSingle(singleFile, {
-        title: singleTitle, category: singleCategory, camera_meta: singleCamera, caption: singleCaption
+        title: singleTitle, category: singleCategory, camera_meta: singleCamera, caption: singleCaption, hide_title: hideNames
       });
       setPhotos((prev) => [created, ...prev]);
       setSingleFile(null); setSingleTitle(''); setSingleCaption('');
@@ -260,7 +262,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
     try {
       const created = await uploadPhotoBatch(
         batchFiles,
-        { category: batchCategory, camera_meta: batchCamera },
+        { category: batchCategory, camera_meta: batchCamera, hide_title: hideNames },
         (done, total) => setBatchProgress({ done, total })
       );
       setPhotos((prev) => [...created.reverse(), ...prev]);
@@ -663,6 +665,10 @@ export default function AdminDashboard({ data, onDataSaved }) {
                       <input value={batchCategory} onChange={(e) => setBatchCategory(e.target.value)} placeholder="Category (e.g. Street, Portrait)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                       <input value={batchCamera} onChange={(e) => setBatchCamera(e.target.value)} placeholder="Camera / Lens (leave blank for Auto-EXIF)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                     </div>
+                    <label className="flex items-center gap-2.5 text-sm font-semibold text-on-surface cursor-pointer select-none">
+                      <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} className="w-4 h-4 accent-[#FF7A00]" />
+                      Hide file name (keep EXIF camera data only)
+                    </label>
                     <input type="file" accept="image/*" multiple onChange={(e) => setBatchFiles(Array.from(e.target.files || []))} className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                     {batchProgress && (
                       <div className="w-full bg-surface-low rounded-full h-2 overflow-hidden">
@@ -677,7 +683,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
                   <form onSubmit={handleSingleUpload} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4">
                     <h2 className="text-lg font-bold text-on-surface">Single Photo Upload</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <input value={singleTitle} onChange={(e) => setSingleTitle(e.target.value)} required placeholder="Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                      <input value={singleTitle} onChange={(e) => setSingleTitle(e.target.value)} required={!hideNames} disabled={hideNames} placeholder={hideNames ? 'Title hidden (file name not shown)' : 'Title'} className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0 disabled:opacity-50" />
                       <input value={singleCategory} onChange={(e) => setSingleCategory(e.target.value)} placeholder="Category" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                       <input value={singleCamera} onChange={(e) => setSingleCamera(e.target.value)} placeholder="Camera / Lens" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                       <input
@@ -696,6 +702,10 @@ export default function AdminDashboard({ data, onDataSaved }) {
                       />
                     </div>
                     <textarea rows="2" value={singleCaption} onChange={(e) => setSingleCaption(e.target.value)} placeholder="Caption (optional)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <label className="flex items-center gap-2.5 text-sm font-semibold text-on-surface cursor-pointer select-none">
+                      <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)} className="w-4 h-4 accent-[#FF7A00]" />
+                      Hide file name (keep EXIF camera data only)
+                    </label>
                     <button type="submit" disabled={saving || !singleFile} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold disabled:opacity-50">
                       {saving ? 'Uploading...' : '+ Upload Photo'}
                     </button>
@@ -709,9 +719,15 @@ export default function AdminDashboard({ data, onDataSaved }) {
                       <div className="p-4 flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <span className="text-xs font-semibold uppercase text-accent-text">{photo.category}</span>
-                          <div className="text-sm font-bold text-on-surface truncate">{photo.title}</div>
+                          <div className="text-sm font-bold text-on-surface truncate">{photo.title || <span className="font-medium text-on-surface-variant">Name hidden</span>}</div>
+                          {photo.camera_meta && <div className="text-[11px] text-on-surface-variant truncate">{photo.camera_meta}</div>}
                         </div>
-                        <button type="button" onClick={async () => { await deletePhoto(photo); setPhotos((prev) => prev.filter((x) => x.id !== photo.id)); }} className="text-xs font-semibold text-on-surface-variant hover:text-red-500">Delete</button>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          {photo.title && (
+                            <button type="button" onClick={async () => { const u = await updatePhoto(photo.id, { title: '' }); setPhotos((prev) => prev.map((x) => (x.id === photo.id ? u : x))); }} className="text-xs font-semibold text-on-surface-variant hover:text-accent-text">Hide name</button>
+                          )}
+                          <button type="button" onClick={async () => { await deletePhoto(photo); setPhotos((prev) => prev.filter((x) => x.id !== photo.id)); }} className="text-xs font-semibold text-on-surface-variant hover:text-red-500">Delete</button>
+                        </div>
                       </div>
                     </div>
                   ))}

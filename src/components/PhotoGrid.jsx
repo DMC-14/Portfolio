@@ -242,8 +242,7 @@ function Viewer({ images, index, rect, x, y, scale, clip, alpha, fade, settled, 
             className="absolute inset-x-4 text-center text-sm text-white/80"
             style={{ top: rect.top + rect.height + 18 }}
           >
-            {image.caption || image.alt}
-            {image.camera_meta ? ` · ${image.camera_meta}` : ''}
+            {[image.caption || image.title, image.camera_meta].filter(Boolean).join(' · ')}
           </p>
         )}
       </motion.div>
@@ -256,6 +255,7 @@ export default function PhotoGrid({ photos = [], className = '' }) {
   const images = photos.map((p, i) => ({
     src: p.image_url || p.src,
     alt: p.title || p.alt || `Photo ${i + 1}`,
+    title: p.title || '',
     caption: p.caption || p.title || '',
     camera_meta: p.camera_meta || '',
     width: dims[p.image_url || p.src]?.w || p.width || 1600,

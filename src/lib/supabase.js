@@ -119,7 +119,7 @@ export async function uploadPhotoSingle(file, meta = {}) {
   const autoExif = meta.camera_meta ? meta.camera_meta : await extractExifMeta(file);
   const { url, path } = await uploadAsset(file, 'photography');
   const row = {
-    title: meta.title || file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '),
+    title: meta.hide_title ? '' : (meta.title || file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ')),
     caption: meta.caption || '',
     category: meta.category || 'Street',
     camera_meta: autoExif || '',
@@ -139,11 +139,19 @@ export async function uploadPhotoBatch(files, defaults = {}, onProgress) {
       category: defaults.category || 'Street',
       camera_meta: defaults.camera_meta || '',
       caption: defaults.caption || '',
+      hide_title: !!defaults.hide_title,
     });
     results.push(item);
     onProgress?.(i + 1, list.length, item);
   }
   return results;
+}
+
+export async function updatePhoto(id, patch) {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const { data, error } = await supabase.from('photography').update(patch).eq('id', id).select().single();
+  if (error) throw error;
+  return data;
 }
 
 export async function deletePhoto(photo) {
