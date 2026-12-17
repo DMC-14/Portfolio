@@ -380,12 +380,12 @@ export default function PhotoGrid({ photos = [], className = '' }) {
 
   return (
     <div className={`w-full ${className}`}>
-      <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+      <ul className="columns-2 sm:columns-3 lg:columns-4 gap-3">
         {images.map((image, index) => (
-          <li className={index === 0 ? 'col-span-2 row-span-2' : ''} key={image.src + index}>
+          <li className="mb-3 break-inside-avoid" key={image.src + index}>
             <button
               aria-label={`Open ${image.alt}`}
-              className="relative block aspect-square w-full overflow-hidden rounded-lg bg-surface-low outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
+              className="relative block w-full overflow-hidden rounded-lg bg-surface-low outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
               onClick={() => open(index)}
               ref={(node) => {
                 thumbs.current[index] = node;
@@ -395,7 +395,7 @@ export default function PhotoGrid({ photos = [], className = '' }) {
             >
               <img
                 alt={image.alt}
-                className="h-full w-full object-cover transition-[filter,transform] duration-300 hover:brightness-95 hover:scale-[1.02]"
+                className="block w-full h-auto transition-[filter,transform] duration-300 hover:brightness-95 hover:scale-[1.02]"
                 draggable={false}
                 loading="lazy"
                 decoding="async"
