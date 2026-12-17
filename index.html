@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daniel Cabanas | Creative Portfolio</title>
     <script>
-        if (location.protocol.startsWith('http') && (location.port === '' || location.port === '80' || location.port === '443')) {
+        if (location.hostname === 'localhost' && location.pathname.includes('DMC-Portfolio-main') && (location.port === '' || location.port === '80')) {
             location.replace('index.php' + location.search + location.hash);
         }
         (function () {
