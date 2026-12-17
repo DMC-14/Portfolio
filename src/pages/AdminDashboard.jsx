@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import SwitchButton from '../components/SwitchButton';
 import {
   deletePhoto,
@@ -13,42 +13,80 @@ import {
   uploadPhotoSingle,
 } from '../lib/supabase';
 
-const TABS = [
-  { key: 'photography', label: 'Photography' },
-  { key: 'projects', label: 'Projects' },
-  { key: 'profile', label: 'Profile & Sync' },
+const APPLE_EASE = [0.22, 1, 0.36, 1];
+
+const NAV_ITEMS = [
+  { key: 'overview', label: 'Dashboard', icon: <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /> },
+  { key: 'profile', label: 'Profile & Hero', icon: <><circle cx="12" cy="8" r="4" /><path d="M5 20a7 7 0 0 1 14 0" /></> },
+  { key: 'projects', label: 'Projects', icon: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></> },
+  { key: 'photography', label: 'Photography', icon: <><path d="M3 9a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z" /><circle cx="12" cy="13" r="3" /></> },
+  { key: 'archive', label: 'Additional Works', icon: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v16M16 4v16" /></> },
+  { key: 'experience', label: 'Experience & Edu', icon: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></> },
+  { key: 'credentials', label: 'Certs & Awards', icon: <><circle cx="12" cy="9" r="5" /><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5" /></> },
 ];
+
+const CAT_LABELS = {
+  blender: '3D / Blender',
+  animation: 'Animation',
+  photography: 'Photography',
+  graphic: 'Graphic Design',
+};
 
 export default function AdminDashboard({ data, onDataSaved }) {
   const navigate = useNavigate();
   const [session, setSession] = useState(null);
   const [checking, setChecking] = useState(true);
-  const [tab, setTab] = useState('photography');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [tab, setTab] = useState('overview');
   const [flash, setFlash] = useState('');
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   // Photography state
   const [photos, setPhotos] = useState([]);
-  const [uploadMode, setUploadMode] = useState('batch'); // 'single' | 'batch'
+  const [uploadMode, setUploadMode] = useState('batch');
   const [singleFile, setSingleFile] = useState(null);
   const [singleTitle, setSingleTitle] = useState('');
   const [singleCategory, setSingleCategory] = useState('Street');
   const [singleCamera, setSingleCamera] = useState('');
   const [singleCaption, setSingleCaption] = useState('');
-
   const [batchFiles, setBatchFiles] = useState([]);
   const [batchCategory, setBatchCategory] = useState('Street');
   const [batchCamera, setBatchCamera] = useState('');
   const [batchProgress, setBatchProgress] = useState(null);
-  const [uploading, setUploading] = useState(false);
 
-  // Quick Project Add state
-  const [projTitle, setProjTitle] = useState('');
-  const [projCat, setProjCat] = useState('blender');
-  const [projDesc, setProjDesc] = useState('');
-  const [projDetails, setProjDetails] = useState('');
-  const [projLink, setProjLink] = useState('');
+  // Profile form state
+  const [profileForm, setProfileForm] = useState(data.profile || {});
+  const [heroPhotosForm, setHeroPhotosForm] = useState(data.heroPhotos || ['', '', '', '']);
+  const [heroCutoutForm, setHeroCutoutForm] = useState(data.heroCutout || '');
+
+  // Project form state (add / edit)
+  const [editingProjId, setEditingProjId] = useState(null);
+  const [projForm, setProjForm] = useState({
+    title: '', category: 'blender', tags: '', image: '', description: '', details: '', year: '', link: '', video: '', credits: '', glb: '', gallery: ''
+  });
   const [projFile, setProjFile] = useState(null);
+
+  // Experience & Education form state
+  const [expForm, setExpForm] = useState({ period: '', role: '', org: '', summary: '' });
+  const [expFiles, setExpFiles] = useState([]);
+  const [eduForm, setEduForm] = useState({ period: '', degree: '', school: '', summary: '' });
+
+  // Certs & Achievements form state
+  const [certForm, setCertForm] = useState({ year: '', title: '', issuer: '', image: '' });
+  const [certFile, setCertFile] = useState(null);
+  const [achForm, setAchForm] = useState({ year: '', title: '', context: '', summary: '', image: '' });
+  const [achFile, setAchFile] = useState(null);
+
+  // Archive form state
+  const [arcForm, setArcForm] = useState({ category: 'blender', title: '', sub_category: '', engine: '', description: '', image: '' });
+  const [arcFile, setArcFile] = useState(null);
+
+  useEffect(() => {
+    setProfileForm(data.profile || {});
+    if (Array.isArray(data.heroPhotos) && data.heroPhotos.length === 4) setHeroPhotosForm(data.heroPhotos);
+    if (data.heroCutout) setHeroCutoutForm(data.heroCutout);
+  }, [data]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
@@ -66,42 +104,157 @@ export default function AdminDashboard({ data, onDataSaved }) {
     });
   }, [navigate]);
 
+  const persist = async (nextData, msg) => {
+    setSaving(true);
+    setError('');
+    setFlash('');
+    try {
+      await savePortfolioToSupabase(nextData);
+      onDataSaved?.(nextData);
+      setFlash(msg);
+    } catch (err) {
+      setError(err.message || 'Save failed.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSignOut = async () => {
     if (supabase) await supabase.auth.signOut();
     navigate('/admin/login');
   };
 
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    const nextData = { ...data, profile: profileForm, heroPhotos: heroPhotosForm, heroCutout: heroCutoutForm };
+    await persist(nextData, 'Profile & Hero settings saved to Supabase.');
+  };
+
+  const handleHeroFileUpload = async (idx, file) => {
+    if (!file) return;
+    setSaving(true);
+    setError('');
+    try {
+      const up = await uploadAsset(file, 'hero');
+      const next = [...heroPhotosForm];
+      next[idx] = up.url;
+      setHeroPhotosForm(next);
+      await persist({ ...data, heroPhotos: next }, `Hero photo 0${idx + 1} uploaded.`);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  const handleCutoutUpload = async (file) => {
+    if (!file) return;
+    setSaving(true);
+    setError('');
+    try {
+      const up = await uploadAsset(file, 'hero');
+      setHeroCutoutForm(up.url);
+      await persist({ ...data, heroCutout: up.url }, 'Hero cutout uploaded.');
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  const startEditProject = (p) => {
+    setEditingProjId(p.id);
+    setProjForm({
+      title: p.title || '',
+      category: p.category || 'blender',
+      tags: (p.tags || []).join(', '),
+      image: p.image || '',
+      description: p.description || '',
+      details: p.details || '',
+      year: p.year || '',
+      link: p.link || '',
+      video: p.video || '',
+      credits: p.credits || '',
+      glb: p.glb || '',
+      gallery: (p.gallery || []).join('\n'),
+    });
+    setTab('projects');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSaveProject = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      let imgUrl = projForm.image;
+      if (projFile) {
+        const up = await uploadAsset(projFile, 'projects');
+        imgUrl = up.url;
+      }
+      const tags = projForm.tags.split(',').map((t) => t.trim()).filter(Boolean);
+      const gallery = projForm.gallery.split('\n').map((g) => g.trim()).filter(Boolean);
+      let nextProjects;
+      if (editingProjId) {
+        nextProjects = (data.projects || []).map((p) =>
+          p.id === editingProjId
+            ? { ...p, ...projForm, categoryLabel: CAT_LABELS[projForm.category] || 'Design', image: imgUrl, tags, gallery }
+            : p
+        );
+      } else {
+        nextProjects = [
+          ...(data.projects || []),
+          {
+            id: Date.now(),
+            index: String((data.projects?.length || 0) + 1).padStart(2, '0'),
+            ...projForm,
+            categoryLabel: CAT_LABELS[projForm.category] || 'Design',
+            image: imgUrl || 'images/optimized/VS_cover.jpg',
+            tags,
+            gallery,
+          },
+        ];
+      }
+      await persist({ ...data, projects: nextProjects }, editingProjId ? 'Project updated.' : 'Project added.');
+      setEditingProjId(null);
+      setProjFile(null);
+      setProjForm({ title: '', category: 'blender', tags: '', image: '', description: '', details: '', year: '', link: '', video: '', credits: '', glb: '', gallery: '' });
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteProject = async (id) => {
+    if (!confirm('Delete this project?')) return;
+    const nextProjects = (data.projects || [])
+      .filter((p) => p.id !== id)
+      .map((p, i) => ({ ...p, index: String(i + 1).padStart(2, '0') }));
+    await persist({ ...data, projects: nextProjects }, 'Project removed.');
+  };
+
   const handleSingleUpload = async (e) => {
     e.preventDefault();
     if (!singleFile) return;
+    setSaving(true);
     setError('');
-    setFlash('');
-    setUploading(true);
     try {
       const created = await uploadPhotoSingle(singleFile, {
-        title: singleTitle,
-        category: singleCategory,
-        camera_meta: singleCamera,
-        caption: singleCaption,
+        title: singleTitle, category: singleCategory, camera_meta: singleCamera, caption: singleCaption
       });
       setPhotos((prev) => [created, ...prev]);
-      setSingleFile(null);
-      setSingleTitle('');
-      setSingleCaption('');
+      setSingleFile(null); setSingleTitle(''); setSingleCaption('');
       setFlash('Photo uploaded to Photography gallery.');
     } catch (err) {
-      setError(err.message || 'Upload failed.');
+      setError(err.message);
     } finally {
-      setUploading(false);
+      setSaving(false);
     }
   };
 
   const handleBatchUpload = async (e) => {
     e.preventDefault();
     if (!batchFiles.length) return;
+    setSaving(true);
     setError('');
-    setFlash('');
-    setUploading(true);
     setBatchProgress({ done: 0, total: batchFiles.length });
     try {
       const created = await uploadPhotoBatch(
@@ -113,416 +266,514 @@ export default function AdminDashboard({ data, onDataSaved }) {
       setBatchFiles([]);
       setFlash(`Uploaded ${created.length} photos to Photography gallery.`);
     } catch (err) {
-      setError(err.message || 'Batch upload failed.');
+      setError(err.message);
     } finally {
-      setUploading(false);
+      setSaving(false);
       setBatchProgress(null);
     }
   };
 
-  const handleDeletePhoto = async (photo) => {
-    if (!confirm('Delete this photo from Supabase?')) return;
-    try {
-      await deletePhoto(photo);
-      setPhotos((prev) => prev.filter((p) => p.id !== photo.id));
-      setFlash('Photo deleted.');
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  const handleAddProject = async (e) => {
+  const handleAddExperience = async (e) => {
     e.preventDefault();
+    setSaving(true);
     setError('');
-    setFlash('');
-    setUploading(true);
     try {
-      let imageUrl = '';
-      if (projFile) {
-        const up = await uploadAsset(projFile, 'projects');
-        imageUrl = up.url;
+      const uploadedUrls = [];
+      for (const f of expFiles) {
+        const up = await uploadAsset(f, 'experience');
+        uploadedUrls.push(up.url);
       }
-      const catLabels = {
-        blender: '3D / Blender',
-        animation: 'Animation',
-        photography: 'Photography',
-        graphic: 'Graphic Design',
-      };
-      const nextProjects = [
-        ...(data.projects || []),
-        {
-          id: Date.now(),
-          index: String((data.projects?.length || 0) + 1).padStart(2, '0'),
-          title: projTitle,
-          category: projCat,
-          categoryLabel: catLabels[projCat] || 'Design',
-          image: imageUrl || 'images/optimized/VS_cover.jpg',
-          description: projDesc,
-          details: projDetails,
-          link: projLink,
-          tags: [catLabels[projCat] || 'Design'],
-        },
-      ];
-      const nextData = { ...data, projects: nextProjects };
-      await savePortfolioToSupabase(nextData);
-      onDataSaved?.(nextData);
-      setProjTitle('');
-      setProjDesc('');
-      setProjDetails('');
-      setProjLink('');
-      setProjFile(null);
-      setFlash('Project saved to Supabase.');
-    } catch (err) {
-      setError(err.message || 'Could not save project.');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleSyncLocalToSupabase = async () => {
-    setError('');
-    setFlash('');
-    setUploading(true);
-    try {
-      await savePortfolioToSupabase(data);
-      setFlash('Current portfolio data synced to Supabase!');
+      const nextExp = [{ ...expForm, images: uploadedUrls }, ...(data.experience || [])];
+      await persist({ ...data, experience: nextExp }, 'Experience added.');
+      setExpForm({ period: '', role: '', org: '', summary: '' });
+      setExpFiles([]);
     } catch (err) {
       setError(err.message);
-    } finally {
-      setUploading(false);
+      setSaving(false);
     }
   };
 
-  if (checking) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-on-surface-variant type-body-lg">
-        Loading Portfolio Studio...
-      </div>
-    );
-  }
+  const handleAddEducation = async (e) => {
+    e.preventDefault();
+    const nextEdu = [eduForm, ...(data.education || [])];
+    await persist({ ...data, education: nextEdu }, 'Education added.');
+    setEduForm({ period: '', degree: '', school: '', summary: '' });
+  };
 
-  if (!isSupabaseConfigured) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="max-w-lg w-full rounded-xl bg-surface-card p-8 flex flex-col gap-4">
-          <span className="type-label-sm uppercase text-accent-text">Setup Required</span>
-          <h1 className="type-headline-lg text-on-surface">Connect Supabase</h1>
-          <p className="type-body-md text-on-surface-variant">
-            Add <code className="font-semibold">VITE_SUPABASE_URL</code> and{' '}
-            <code className="font-semibold">VITE_SUPABASE_ANON_KEY</code> to your <code>.env.local</code> (or Vercel Environment Variables) and run{' '}
-            <code>supabase/schema.sql</code> in your Supabase SQL Editor.
-          </p>
-          <div className="flex gap-3 pt-2">
-            <Link to="/" className="btn-tactile px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] type-label-lg">
-              Back to Portfolio
-            </Link>
-            <Link to="/photography" className="btn-tactile px-5 py-2.5 rounded-full bg-surface-low text-on-surface type-label-lg">
-              View Photography Page
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const handleAddCert = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      let imgUrl = certForm.image;
+      if (certFile) imgUrl = (await uploadAsset(certFile, 'credentials')).url;
+      await persist({ ...data, certifications: [{ ...certForm, image: imgUrl }, ...(data.certifications || [])] }, 'Certification added.');
+      setCertForm({ year: '', title: '', issuer: '', image: '' });
+      setCertFile(null);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
 
-  if (!session) return null;
+  const handleAddAch = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      let imgUrl = achForm.image;
+      if (achFile) imgUrl = (await uploadAsset(achFile, 'credentials')).url;
+      await persist({ ...data, achievements: [{ ...achForm, image: imgUrl }, ...(data.achievements || [])] }, 'Achievement added.');
+      setAchForm({ year: '', title: '', context: '', summary: '', image: '' });
+      setAchFile(null);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  const handleAddArchive = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      let imgUrl = arcForm.image;
+      if (arcFile) imgUrl = (await uploadAsset(arcFile, 'archive')).url;
+      const prevCat = data.additionalWorks?.[arcForm.category] || [];
+      const nextSlot = String(prevCat.length + 1).padStart(2, '0');
+      const nextWorks = {
+        ...(data.additionalWorks || {}),
+        [arcForm.category]: [
+          ...prevCat,
+          { slot: nextSlot, title: arcForm.title, category: arcForm.sub_category, engine: arcForm.engine, description: arcForm.description, image: imgUrl },
+        ],
+      };
+      await persist({ ...data, additionalWorks: nextWorks }, 'Archive item added.');
+      setArcForm({ category: 'blender', title: '', sub_category: '', engine: '', description: '', image: '' });
+      setArcFile(null);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  if (checking) return <div className="min-h-screen flex items-center justify-center text-on-surface-variant">Loading Portfolio Studio...</div>;
+  if (!isSupabaseConfigured || !session) return null;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-40" style={{ backgroundColor: 'var(--surface-header)' }}>
-        <div className="max-w-[1600px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src="/images/optimized/My_Logo.png" alt="Logo" className="w-8 h-8 object-contain" />
-            <span className="type-title-md text-on-surface">Portfolio Studio</span>
-          </div>
-
-          <div className="flex items-center gap-2 p-1 rounded-full bg-surface-low">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={`relative px-4 py-2 rounded-full type-label-lg transition-colors ${
-                  tab === t.key ? 'text-[#0A0A0C]' : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {tab === t.key && (
-                  <motion.span
-                    layoutId="cloud-admin-tab"
-                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-accent"
-                  />
-                )}
-                <span className="relative z-10">{t.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <SwitchButton showLabel={false} />
-            <Link to="/photography" className="px-4 py-2 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface type-label-sm">
-              Photography &nearr;
-            </Link>
-            <Link to="/" className="px-4 py-2 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface type-label-sm">
-              Live Site &nearr;
-            </Link>
+    <div className="min-h-screen flex">
+      {/* Collapsible Sidebar */}
+      <motion.aside
+        animate={{ width: sidebarOpen ? 248 : 74 }}
+        transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+        className="sticky top-0 h-screen bg-surface-card p-3.5 flex flex-col justify-between overflow-hidden shrink-0"
+      >
+        <div>
+          <div className="relative flex items-center h-11 px-1 mb-3">
+            <div className="w-8 h-8 rounded-full bg-surface-low flex items-center justify-center p-1.5 shrink-0">
+              <img src="/images/optimized/My_Logo.png" alt="Logo" className="w-full h-full object-contain" />
+            </div>
+            {sidebarOpen && <span className="ml-3 text-sm font-bold text-on-surface whitespace-nowrap">Portfolio Studio</span>}
             <button
               type="button"
-              onClick={handleSignOut}
-              className="px-4 py-2 rounded-full bg-surface-low hover:bg-red-500/15 hover:text-red-500 text-on-surface-variant type-label-sm transition-colors"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-label="Toggle sidebar"
+              className="absolute right-0 w-9 h-9 rounded-DEFAULT bg-surface-low hover:bg-surface-mid text-on-surface grid place-items-center"
             >
-              Sign out
+              <svg
+                className={`w-4 h-4 transition-transform duration-200 ${sidebarOpen ? '' : 'rotate-180'}`}
+                fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M14.5 6.5 9 12l5.5 5.5" />
+              </svg>
             </button>
           </div>
-        </div>
-      </header>
 
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-6 lg:px-10 py-10 flex flex-col gap-8">
+          <nav className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = tab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setTab(item.key)}
+                  title={item.label}
+                  className={`relative flex items-center h-11 px-3 rounded-[14px] text-sm font-semibold whitespace-nowrap transition-colors ${
+                    active ? 'text-[#0A0A0C]' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-low'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="admin-sidebar-pill"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                      className="absolute inset-0 rounded-[14px] bg-accent"
+                    />
+                  )}
+                  <svg className="relative z-10 w-5 h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                    {item.icon}
+                  </svg>
+                  {sidebarOpen && <span className="relative z-10 ml-3">{item.label}</span>}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="flex flex-col gap-1.5 pt-4">
+          <div className="flex items-center px-1.5 py-1">
+            <SwitchButton showLabel={false} />
+            {sidebarOpen && <span className="ml-3 text-sm font-semibold text-on-surface-variant">Theme</span>}
+          </div>
+          <Link to="/photography" className="flex items-center h-10 px-3 rounded-[14px] text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-low whitespace-nowrap">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+            {sidebarOpen && <span className="ml-3">Photography Page</span>}
+          </Link>
+          <Link to="/" className="flex items-center h-10 px-3 rounded-[14px] text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-low whitespace-nowrap">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+            {sidebarOpen && <span className="ml-3">View live site</span>}
+          </Link>
+          <button type="button" onClick={handleSignOut} className="flex items-center h-10 px-3 rounded-[14px] text-sm font-semibold text-on-surface-variant hover:text-red-500 hover:bg-surface-low whitespace-nowrap">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+            {sidebarOpen && <span className="ml-3">Sign out</span>}
+          </button>
+        </div>
+      </motion.aside>
+
+      {/* Main Content */}
+      <main className="flex-1 min-w-0 p-6 sm:p-10">
         {flash && (
-          <div className="rounded-DEFAULT bg-surface-card px-5 py-3.5 text-sm font-semibold text-on-surface flex items-center gap-2.5">
+          <div className="mb-6 rounded-DEFAULT bg-surface-card px-5 py-3.5 text-sm font-semibold text-on-surface flex items-center gap-2.5">
             <span className="w-2 h-2 rounded-full bg-accent" />
             <span>{flash}</span>
           </div>
         )}
         {error && (
-          <div className="rounded-DEFAULT bg-red-500/10 px-5 py-3.5 text-sm font-semibold text-red-500">
+          <div className="mb-6 rounded-DEFAULT bg-red-500/10 px-5 py-3.5 text-sm font-semibold text-red-500">
             {error}
           </div>
         )}
 
-        {/* PHOTOGRAPHY TAB: Single & Batch Upload */}
-        {tab === 'photography' && (
-          <div className="flex flex-col gap-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <span className="type-label-sm uppercase text-accent-text">Supabase Storage</span>
-                <h1 className="type-headline-lg text-on-surface mt-1">Photography Manager</h1>
-              </div>
-
-              <div className="inline-flex p-1 rounded-full bg-surface-low self-start">
-                <button
-                  type="button"
-                  onClick={() => setUploadMode('batch')}
-                  className={`px-4 py-2 rounded-full type-label-sm transition-colors ${
-                    uploadMode === 'batch' ? 'bg-accent text-[#0A0A0C]' : 'text-on-surface-variant'
-                  }`}
-                >
-                  Batch Upload
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUploadMode('single')}
-                  className={`px-4 py-2 rounded-full type-label-sm transition-colors ${
-                    uploadMode === 'single' ? 'bg-accent text-[#0A0A0C]' : 'text-on-surface-variant'
-                  }`}
-                >
-                  Single Upload
-                </button>
-              </div>
-            </div>
-
-            {uploadMode === 'batch' ? (
-              <form onSubmit={handleBatchUpload} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-5">
-                <h2 className="type-title-lg text-on-surface">Batch Upload Photos</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input
-                    value={batchCategory}
-                    onChange={(e) => setBatchCategory(e.target.value)}
-                    placeholder="Category (e.g. Street, Portrait, Editorial)"
-                    className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-                  />
-                  <input
-                    value={batchCamera}
-                    onChange={(e) => setBatchCamera(e.target.value)}
-                    placeholder="Camera / Lens (optional, e.g. 35mm · f/2.8)"
-                    className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-                  />
-                </div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={(e) => setBatchFiles(Array.from(e.target.files || []))}
-                  className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-                />
-                {batchFiles.length > 0 && (
-                  <p className="type-mono-md text-accent-text">{batchFiles.length} photo(s) selected for batch upload</p>
-                )}
-                {batchProgress && (
-                  <div className="w-full bg-surface-low rounded-full h-2 overflow-hidden">
-                    <div
-                      className="h-full bg-accent transition-all duration-200"
-                      style={{ width: `${(batchProgress.done / batchProgress.total) * 100}%` }}
-                    />
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: APPLE_EASE }}
+          >
+            {/* OVERVIEW */}
+            {tab === 'overview' && (
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-accent-text">Overview</span>
+                    <h1 className="text-3xl font-bold tracking-tight text-on-surface mt-1">Welcome back, {data.profile?.name}</h1>
                   </div>
-                )}
-                <div>
-                  <button
-                    type="submit"
-                    disabled={uploading || !batchFiles.length}
-                    className="btn-tactile px-6 py-3 rounded-full bg-accent text-[#0A0A0C] type-label-lg disabled:opacity-50"
-                  >
-                    {uploading && batchProgress
-                      ? `Uploading ${batchProgress.done} / ${batchProgress.total}...`
-                      : `Upload ${batchFiles.length || ''} Photo(s)`}
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <form onSubmit={handleSingleUpload} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4">
-                <h2 className="type-title-lg text-on-surface">Single Photo Upload</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input
-                    value={singleTitle}
-                    onChange={(e) => setSingleTitle(e.target.value)}
-                    required
-                    placeholder="Photo Title"
-                    className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-                  />
-                  <input
-                    value={singleCategory}
-                    onChange={(e) => setSingleCategory(e.target.value)}
-                    placeholder="Category (e.g. Street, Portrait)"
-                    className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-                  />
-                  <input
-                    value={singleCamera}
-                    onChange={(e) => setSingleCamera(e.target.value)}
-                    placeholder="Camera / Lens (e.g. 50mm · f/1.8)"
-                    className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-                  />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    required
-                    onChange={(e) => setSingleFile(e.target.files?.[0] || null)}
-                    className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-                  />
-                </div>
-                <textarea
-                  rows="2"
-                  value={singleCaption}
-                  onChange={(e) => setSingleCaption(e.target.value)}
-                  placeholder="Caption or story (optional)"
-                  className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-                />
-                <div>
-                  <button
-                    type="submit"
-                    disabled={uploading || !singleFile}
-                    className="btn-tactile px-6 py-3 rounded-full bg-accent text-[#0A0A0C] type-label-lg disabled:opacity-50"
-                  >
-                    {uploading ? 'Uploading...' : '+ Upload Photo'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* Uploaded Photos Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 items-start">
-              {photos.map((photo) => (
-                <div key={photo.id} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
-                  <img src={photo.image_url} alt={photo.title} className="w-full h-auto block bg-surface-low" />
-                  <div className="p-4 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="type-label-sm uppercase text-accent-text">{photo.category}</span>
-                      <div className="type-title-md text-on-surface truncate">{photo.title}</div>
-                    </div>
+                  <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => handleDeletePhoto(photo)}
-                      className="text-xs font-semibold text-on-surface-variant hover:text-red-500 shrink-0"
+                      disabled={saving}
+                      onClick={() => persist(data, 'Portfolio synced to Supabase!')}
+                      className="btn-tactile px-4 py-2.5 rounded-full bg-surface-card text-xs font-semibold text-on-surface"
                     >
-                      Delete
+                      {saving ? 'Syncing...' : 'Sync Data to Supabase'}
+                    </button>
+                    <button type="button" onClick={() => setTab('projects')} className="btn-tactile px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-xs font-semibold">
+                      + New Project
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
 
-        {/* PROJECTS TAB */}
-        {tab === 'projects' && (
-          <form onSubmit={handleAddProject} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4">
-            <h2 className="type-title-lg text-on-surface">Add Project to Supabase</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input
-                value={projTitle}
-                onChange={(e) => setProjTitle(e.target.value)}
-                required
-                placeholder="Project Title"
-                className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-              />
-              <select
-                value={projCat}
-                onChange={(e) => setProjCat(e.target.value)}
-                className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-              >
-                <option value="blender">3D / Blender</option>
-                <option value="animation">Animation</option>
-                <option value="photography">Photography</option>
-                <option value="graphic">Graphic Design</option>
-              </select>
-              <input
-                value={projLink}
-                onChange={(e) => setProjLink(e.target.value)}
-                placeholder="External Link URL (optional)"
-                className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-              />
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setProjFile(e.target.files?.[0] || null)}
-                className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-              />
-            </div>
-            <input
-              value={projDesc}
-              onChange={(e) => setProjDesc(e.target.value)}
-              required
-              placeholder="Short summary"
-              className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-            />
-            <textarea
-              rows="3"
-              value={projDetails}
-              onChange={(e) => setProjDetails(e.target.value)}
-              placeholder="Full story / synopsis"
-              className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0"
-            />
-            <div>
-              <button
-                type="submit"
-                disabled={uploading}
-                className="btn-tactile px-6 py-3 rounded-full bg-accent text-[#0A0A0C] type-label-lg"
-              >
-                {uploading ? 'Saving...' : '+ Add Project'}
-              </button>
-            </div>
-          </form>
-        )}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+                  <button type="button" onClick={() => setTab('projects')} className="text-left rounded-xl bg-surface-card p-6 hover:bg-surface-low transition-colors">
+                    <div className="text-3xl font-bold tabular-nums text-on-surface">{String(data.projects?.length || 0).padStart(2, '0')}</div>
+                    <div className="text-xs font-semibold text-on-surface-variant mt-1">Projects</div>
+                  </button>
+                  <button type="button" onClick={() => setTab('photography')} className="text-left rounded-xl bg-surface-card p-6 hover:bg-surface-low transition-colors">
+                    <div className="text-3xl font-bold tabular-nums text-on-surface">{String(photos.length).padStart(2, '0')}</div>
+                    <div className="text-xs font-semibold text-on-surface-variant mt-1">Photography</div>
+                  </button>
+                  <button type="button" onClick={() => setTab('experience')} className="text-left rounded-xl bg-surface-card p-6 hover:bg-surface-low transition-colors">
+                    <div className="text-3xl font-bold tabular-nums text-on-surface">{String((data.experience?.length || 0) + (data.education?.length || 0)).padStart(2, '0')}</div>
+                    <div className="text-xs font-semibold text-on-surface-variant mt-1">Exp. &amp; Edu.</div>
+                  </button>
+                  <button type="button" onClick={() => setTab('credentials')} className="text-left rounded-xl bg-surface-card p-6 hover:bg-surface-low transition-colors">
+                    <div className="text-3xl font-bold tabular-nums text-on-surface">{String((data.certifications?.length || 0) + (data.achievements?.length || 0)).padStart(2, '0')}</div>
+                    <div className="text-xs font-semibold text-on-surface-variant mt-1">Certs &amp; Awards</div>
+                  </button>
+                </div>
 
-        {/* PROFILE & SYNC TAB */}
-        {tab === 'profile' && (
-          <div className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4 max-w-2xl">
-            <h2 className="type-title-lg text-on-surface">Sync Local Portfolio Data to Supabase</h2>
-            <p className="type-body-md text-on-surface-variant">
-              Push your current profile, projects, experience, education, certifications, and achievements into the{' '}
-              <code>portfolio_state</code> table in Supabase with one click.
-            </p>
-            <div>
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={handleSyncLocalToSupabase}
-                className="btn-tactile px-6 py-3 rounded-full bg-accent text-[#0A0A0C] type-label-lg"
-              >
-                {uploading ? 'Syncing...' : 'Sync Portfolio Data Now'}
-              </button>
-            </div>
-          </div>
-        )}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  <div className="lg:col-span-8 rounded-xl bg-surface-card p-6 flex flex-col gap-5">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-lg font-bold text-on-surface">Recent Projects</h2>
+                      <button type="button" onClick={() => setTab('projects')} className="text-xs font-semibold text-accent-text hover:underline">Manage all &rarr;</button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {(data.projects || []).slice(0, 4).map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => startEditProject(p)}
+                          className="text-left rounded-lg bg-surface-low hover:bg-surface-mid p-3.5 flex items-center gap-3.5 transition-colors"
+                        >
+                          <div className="w-16 h-16 rounded-DEFAULT overflow-hidden bg-surface-card shrink-0">
+                            <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span className="text-[11px] font-semibold text-accent-text tabular-nums">{p.index} · {p.categoryLabel}</span>
+                            <div className="text-sm font-bold text-on-surface truncate">{p.title}</div>
+                            <div className="text-xs text-on-surface-variant truncate">{p.description}</div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-4 flex flex-col gap-6">
+                    <div className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                      <div className="flex items-center gap-3.5">
+                        <img src={data.profile?.portrait} alt="Portrait" className="w-12 h-12 rounded-full object-cover bg-surface-low" />
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-on-surface truncate">{data.profile?.name}</div>
+                          <div className="text-xs text-on-surface-variant truncate">{data.profile?.role}</div>
+                        </div>
+                      </div>
+                      <p className="text-xs text-on-surface-variant">{data.profile?.status}</p>
+                      <button type="button" onClick={() => setTab('profile')} className="btn-tactile w-full py-2.5 px-4 rounded-full bg-surface-low hover:bg-surface-mid text-xs font-semibold text-on-surface">
+                        Edit Profile &amp; Hero Photos
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* PROFILE & HERO */}
+            {tab === 'profile' && (
+              <div className="flex flex-col gap-8">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-accent-text">About You</span>
+                  <h1 className="text-3xl font-bold tracking-tight text-on-surface mt-1">Profile &amp; Hero Photos</h1>
+                </div>
+                <form onSubmit={handleSaveProfile} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input value={profileForm.name || ''} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} placeholder="Full Name" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={profileForm.role || ''} onChange={(e) => setProfileForm({ ...profileForm, role: e.target.value })} placeholder="Role" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={profileForm.status || ''} onChange={(e) => setProfileForm({ ...profileForm, status: e.target.value })} placeholder="Status" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={profileForm.email || ''} onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })} placeholder="Email" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  </div>
+                  <input value={profileForm.headline || ''} onChange={(e) => setProfileForm({ ...profileForm, headline: e.target.value })} placeholder="Hero Headline" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <textarea rows="2" value={profileForm.heroBio || ''} onChange={(e) => setProfileForm({ ...profileForm, heroBio: e.target.value })} placeholder="Hero Bio" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <button type="submit" disabled={saving} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">
+                    {saving ? 'Saving...' : 'Save Profile'}
+                  </button>
+                </form>
+
+                <div className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-5">
+                  <h2 className="text-lg font-bold text-on-surface">Landing Page Hero Photos &amp; Cutout</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {['Top Left', 'Top Right', 'Bottom Left', 'Bottom Right'].map((label, i) => (
+                      <div key={label} className="rounded-lg bg-surface-low p-4 flex flex-col gap-2.5">
+                        <span className="text-xs font-semibold text-accent-text">0{i + 1} · {label}</span>
+                        {heroPhotosForm[i] && <img src={heroPhotosForm[i]} alt={label} className="w-full h-32 object-cover rounded-DEFAULT" />}
+                        <input type="file" accept="image/*" onChange={(e) => handleHeroFileUpload(i, e.target.files?.[0])} className="text-xs text-on-surface-variant" />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="rounded-lg bg-surface-low p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span className="text-xs font-semibold text-accent-text">Foreground Self-Portrait Cutout (PNG)</span>
+                    <input type="file" accept="image/png,image/webp" onChange={(e) => handleCutoutUpload(e.target.files?.[0])} className="text-xs text-on-surface-variant" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* PROJECTS */}
+            {tab === 'projects' && (
+              <div className="flex flex-col gap-8">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-accent-text">Your Work</span>
+                  <h1 className="text-3xl font-bold tracking-tight text-on-surface mt-1">Projects</h1>
+                </div>
+
+                <form onSubmit={handleSaveProject} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-on-surface">{editingProjId ? `Edit Project: ${projForm.title}` : 'Add New Project'}</h2>
+                    {editingProjId && (
+                      <button type="button" onClick={() => setEditingProjId(null)} className="text-xs font-semibold text-on-surface-variant">Cancel Edit</button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input value={projForm.title} onChange={(e) => setProjForm({ ...projForm, title: e.target.value })} required placeholder="Project Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <select value={projForm.category} onChange={(e) => setProjForm({ ...projForm, category: e.target.value })} className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0">
+                      <option value="blender">3D / Blender</option>
+                      <option value="animation">Animation</option>
+                      <option value="photography">Photography</option>
+                      <option value="graphic">Graphic Design</option>
+                    </select>
+                    <input value={projForm.tags} onChange={(e) => setProjForm({ ...projForm, tags: e.target.value })} placeholder="Tags (comma-separated)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={projForm.year} onChange={(e) => setProjForm({ ...projForm, year: e.target.value })} placeholder="Year (e.g. 2025)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={projForm.link} onChange={(e) => setProjForm({ ...projForm, link: e.target.value })} placeholder="External Link URL" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input type="file" accept="image/*" onChange={(e) => setProjFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  </div>
+                  <input value={projForm.description} onChange={(e) => setProjForm({ ...projForm, description: e.target.value })} required placeholder="Short summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <textarea rows="3" value={projForm.details} onChange={(e) => setProjForm({ ...projForm, details: e.target.value })} placeholder="Full story / synopsis (shown when expanded)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <button type="submit" disabled={saving} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">
+                    {saving ? 'Saving...' : editingProjId ? 'Save Changes' : '+ Add Project'}
+                  </button>
+                </form>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 items-start">
+                  {(data.projects || []).map((p) => (
+                    <div key={p.id} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
+                      <img src={p.image} alt={p.title} className="w-full h-auto block bg-surface-low" />
+                      <div className="p-4 flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-xs font-semibold text-accent-text tabular-nums">{p.index} · {p.categoryLabel}</span>
+                          <div className="text-base font-bold text-on-surface truncate">{p.title}</div>
+                        </div>
+                        <div className="flex gap-2 shrink-0">
+                          <button type="button" onClick={() => startEditProject(p)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
+                          <button type="button" onClick={() => handleDeleteProject(p.id)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* PHOTOGRAPHY (Batch + Single Upload) */}
+            {tab === 'photography' && (
+              <div className="flex flex-col gap-8">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-accent-text">Supabase Storage</span>
+                    <h1 className="text-3xl font-bold tracking-tight text-on-surface mt-1">Photography Manager</h1>
+                  </div>
+                  <div className="inline-flex p-1 rounded-full bg-surface-low self-start">
+                    <button type="button" onClick={() => setUploadMode('batch')} className={`px-4 py-2 rounded-full text-xs font-semibold ${uploadMode === 'batch' ? 'bg-accent text-[#0A0A0C]' : 'text-on-surface-variant'}`}>Batch Upload</button>
+                    <button type="button" onClick={() => setUploadMode('single')} className={`px-4 py-2 rounded-full text-xs font-semibold ${uploadMode === 'single' ? 'bg-accent text-[#0A0A0C]' : 'text-on-surface-variant'}`}>Single Upload</button>
+                  </div>
+                </div>
+
+                {uploadMode === 'batch' ? (
+                  <form onSubmit={handleBatchUpload} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4">
+                    <h2 className="text-lg font-bold text-on-surface">Batch Upload Photos</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <input value={batchCategory} onChange={(e) => setBatchCategory(e.target.value)} placeholder="Category (e.g. Street, Portrait)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                      <input value={batchCamera} onChange={(e) => setBatchCamera(e.target.value)} placeholder="Camera / Lens (optional)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    </div>
+                    <input type="file" accept="image/*" multiple onChange={(e) => setBatchFiles(Array.from(e.target.files || []))} className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    {batchProgress && (
+                      <div className="w-full bg-surface-low rounded-full h-2 overflow-hidden">
+                        <div className="h-full bg-accent transition-all" style={{ width: `${(batchProgress.done / batchProgress.total) * 100}%` }} />
+                      </div>
+                    )}
+                    <button type="submit" disabled={saving || !batchFiles.length} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold disabled:opacity-50">
+                      {saving && batchProgress ? `Uploading ${batchProgress.done}/${batchProgress.total}...` : `Upload ${batchFiles.length || ''} Photo(s)`}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleSingleUpload} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4">
+                    <h2 className="text-lg font-bold text-on-surface">Single Photo Upload</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <input value={singleTitle} onChange={(e) => setSingleTitle(e.target.value)} required placeholder="Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                      <input value={singleCategory} onChange={(e) => setSingleCategory(e.target.value)} placeholder="Category" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                      <input value={singleCamera} onChange={(e) => setSingleCamera(e.target.value)} placeholder="Camera / Lens" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                      <input type="file" accept="image/*" required onChange={(e) => setSingleFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    </div>
+                    <textarea rows="2" value={singleCaption} onChange={(e) => setSingleCaption(e.target.value)} placeholder="Caption (optional)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <button type="submit" disabled={saving || !singleFile} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold disabled:opacity-50">
+                      {saving ? 'Uploading...' : '+ Upload Photo'}
+                    </button>
+                  </form>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 items-start">
+                  {photos.map((photo) => (
+                    <div key={photo.id} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
+                      <img src={photo.image_url} alt={photo.title} className="w-full h-auto block bg-surface-low" />
+                      <div className="p-4 flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-xs font-semibold uppercase text-accent-text">{photo.category}</span>
+                          <div className="text-sm font-bold text-on-surface truncate">{photo.title}</div>
+                        </div>
+                        <button type="button" onClick={async () => { await deletePhoto(photo); setPhotos((prev) => prev.filter((x) => x.id !== photo.id)); }} className="text-xs font-semibold text-on-surface-variant hover:text-red-500">Delete</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ADDITIONAL WORKS */}
+            {tab === 'archive' && (
+              <form onSubmit={handleAddArchive} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4 max-w-3xl">
+                <h1 className="text-2xl font-bold text-on-surface">Add to Additional Works</h1>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <select value={arcForm.category} onChange={(e) => setArcForm({ ...arcForm, category: e.target.value })} className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0">
+                    <option value="blender">Blender</option>
+                    <option value="animation">Animation</option>
+                    <option value="photography">Photography</option>
+                    <option value="graphic">Graphic Design</option>
+                  </select>
+                  <input value={arcForm.title} onChange={(e) => setArcForm({ ...arcForm, title: e.target.value })} required placeholder="Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={arcForm.sub_category} onChange={(e) => setArcForm({ ...arcForm, sub_category: e.target.value })} required placeholder="Label (e.g. Hard Surface)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input type="file" accept="image/*" onChange={(e) => setArcFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                </div>
+                <textarea rows="2" value={arcForm.description} onChange={(e) => setArcForm({ ...arcForm, description: e.target.value })} placeholder="Short description" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                <button type="submit" disabled={saving} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add to Archive</button>
+              </form>
+            )}
+
+            {/* EXPERIENCE & EDUCATION */}
+            {tab === 'experience' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <form onSubmit={handleAddExperience} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                  <h2 className="text-lg font-bold text-on-surface">Add Experience</h2>
+                  <input value={expForm.period} onChange={(e) => setExpForm({ ...expForm, period: e.target.value })} required placeholder="Period (e.g. 2025)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={expForm.role} onChange={(e) => setExpForm({ ...expForm, role: e.target.value })} required placeholder="Role / Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={expForm.org} onChange={(e) => setExpForm({ ...expForm, org: e.target.value })} required placeholder="Organization" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <textarea rows="2" value={expForm.summary} onChange={(e) => setExpForm({ ...expForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input type="file" accept="image/*" multiple onChange={(e) => setExpFiles(Array.from(e.target.files || []))} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add Experience</button>
+                </form>
+
+                <form onSubmit={handleAddEducation} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                  <h2 className="text-lg font-bold text-on-surface">Add Education</h2>
+                  <input value={eduForm.period} onChange={(e) => setEduForm({ ...eduForm, period: e.target.value })} required placeholder="Period (e.g. 2023 — 2027)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={eduForm.degree} onChange={(e) => setEduForm({ ...eduForm, degree: e.target.value })} required placeholder="Degree / Program" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={eduForm.school} onChange={(e) => setEduForm({ ...eduForm, school: e.target.value })} required placeholder="School / University" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <textarea rows="2" value={eduForm.summary} onChange={(e) => setEduForm({ ...eduForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add Education</button>
+                </form>
+              </div>
+            )}
+
+            {/* CERTS & AWARDS */}
+            {tab === 'credentials' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <form onSubmit={handleAddCert} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                  <h2 className="text-lg font-bold text-on-surface">Add Certification</h2>
+                  <input value={certForm.year} onChange={(e) => setCertForm({ ...certForm, year: e.target.value })} required placeholder="Year" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={certForm.title} onChange={(e) => setCertForm({ ...certForm, title: e.target.value })} required placeholder="Certificate Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={certForm.issuer} onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })} required placeholder="Issuer" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input type="file" accept="image/*" onChange={(e) => setCertFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add Certification</button>
+                </form>
+
+                <form onSubmit={handleAddAch} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                  <h2 className="text-lg font-bold text-on-surface">Add Achievement</h2>
+                  <input value={achForm.year} onChange={(e) => setAchForm({ ...achForm, year: e.target.value })} required placeholder="Year" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={achForm.title} onChange={(e) => setAchForm({ ...achForm, title: e.target.value })} required placeholder="Achievement Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input value={achForm.context} onChange={(e) => setAchForm({ ...achForm, context: e.target.value })} required placeholder="Event / Context" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <textarea rows="2" value={achForm.summary} onChange={(e) => setAchForm({ ...achForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <input type="file" accept="image/*" onChange={(e) => setAchFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add Achievement</button>
+                </form>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
     </div>
   );
