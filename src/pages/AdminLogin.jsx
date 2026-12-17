@@ -33,7 +33,7 @@ export default function AdminLogin({ profile }) {
       <aside className="lg:col-span-6 bg-surface-card p-8 sm:p-12 lg:p-16 flex flex-col justify-between gap-12">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-surface-low flex items-center justify-center p-1.5">
-            <img src="images/optimized/My_Logo.png" alt="Logo" className="w-full h-full object-contain" />
+            <img src="/images/optimized/My_Logo.png" alt="Logo" className="w-full h-full object-contain" />
           </div>
           <span className="text-base font-bold tracking-tight text-on-surface">Portfolio Studio</span>
         </div>
