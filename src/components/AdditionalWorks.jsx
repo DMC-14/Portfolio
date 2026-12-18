@@ -270,16 +270,28 @@ export default function AdditionalWorks({ additionalWorks }) {
                 }`}
               >
                 {item.image && (
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
+                  <>
+                    {isExpanded && (
+                      <img
+                        src={item.image}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-30 pointer-events-none"
+                      />
+                    )}
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      className={`absolute inset-0 w-full h-full transition-all duration-300 ${
+                        isExpanded ? 'object-contain p-2' : 'object-cover'
+                      }`}
+                    />
+                  </>
                 )}
                 {item.image && (
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none" />
                 )}
                 <div className="absolute inset-0 p-5 sm:p-6 flex flex-col justify-between">
                   <div className="flex items-center justify-between gap-2">
