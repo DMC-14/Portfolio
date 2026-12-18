@@ -1038,19 +1038,19 @@ export default function AdminDashboard({ data, onDataSaved }) {
                     return (
                       <div key={catKey} className="flex flex-col gap-3">
                         <h2 className="text-sm font-bold uppercase tracking-wider text-accent-text">{catLabel} ({items.length})</h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5 items-start">
                           {items.map((item, idx) => (
                             <div key={`${catKey}-${idx}`} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
                               {item.image && <img src={item.image} alt={item.title} className="w-full h-auto block bg-surface-low" />}
-                              <div className="p-4 flex items-start justify-between gap-2">
+                              <div className="p-3 flex flex-col gap-2">
                                 <div className="min-w-0">
-                                  <span className="text-xs font-semibold text-accent-text tabular-nums">{item.slot} · {item.category}</span>
-                                  <div className="text-sm font-bold text-on-surface truncate">{item.title}</div>
-                                  {item.description && <p className="text-xs text-on-surface-variant line-clamp-2 mt-1">{item.description}</p>}
+                                  <span className="text-[11px] font-semibold text-accent-text tabular-nums">{item.slot} · {item.category}</span>
+                                  <div className="text-xs font-bold text-on-surface truncate">{item.title}</div>
+                                  {item.description && <p className="text-[11px] text-on-surface-variant line-clamp-2 mt-0.5">{item.description}</p>}
                                 </div>
-                                <div className="flex gap-1.5 shrink-0">
-                                  <button type="button" onClick={() => startEditArchive(catKey, item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
-                                  <button type="button" onClick={() => handleDeleteArchive(catKey, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                                <div className="flex gap-1.5">
+                                  <button type="button" onClick={() => startEditArchive(catKey, item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-[11px] font-semibold">Edit</button>
+                                  <button type="button" onClick={() => handleDeleteArchive(catKey, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-[11px] font-semibold">Delete</button>
                                 </div>
                               </div>
                             </div>
@@ -1211,19 +1211,19 @@ export default function AdminDashboard({ data, onDataSaved }) {
                     </button>
                   </form>
 
-                  <div className="flex flex-col gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                     {(data.certifications || []).map((item, idx) => (
                       <div key={idx} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
                         {item.image && <img src={item.image} alt={item.title} className="w-full h-auto block bg-surface-low" />}
-                        <div className="p-4 flex items-start justify-between gap-3">
+                        <div className="p-3 flex flex-col gap-2">
                           <div className="min-w-0">
-                            <span className="text-xs font-semibold text-accent-text">{item.year}</span>
-                            <div className="text-sm font-bold text-on-surface truncate">{item.title}</div>
-                            <div className="text-xs text-on-surface-variant truncate">{item.issuer}</div>
+                            <span className="text-[11px] font-semibold text-accent-text">{item.year}</span>
+                            <div className="text-xs font-bold text-on-surface truncate">{item.title}</div>
+                            <div className="text-[11px] text-on-surface-variant truncate">{item.issuer}</div>
                           </div>
-                          <div className="flex gap-1.5 shrink-0">
-                            <button type="button" onClick={() => startEditCert(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
-                            <button type="button" onClick={() => handleDeleteCert(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                          <div className="flex gap-1.5">
+                            <button type="button" onClick={() => startEditCert(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-[11px] font-semibold">Edit</button>
+                            <button type="button" onClick={() => handleDeleteCert(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-[11px] font-semibold">Delete</button>
                           </div>
                         </div>
                       </div>
@@ -1266,19 +1266,19 @@ export default function AdminDashboard({ data, onDataSaved }) {
                     </button>
                   </form>
 
-                  <div className="flex flex-col gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                     {(data.achievements || []).map((item, idx) => (
                       <div key={idx} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
                         {item.image && <img src={item.image} alt={item.title} className="w-full h-auto block bg-surface-low" />}
-                        <div className="p-4 flex items-start justify-between gap-3">
+                        <div className="p-3 flex flex-col gap-2">
                           <div className="min-w-0">
-                            <span className="text-xs font-semibold text-accent-text">{item.year}</span>
-                            <div className="text-sm font-bold text-on-surface truncate">{item.title}</div>
-                            <div className="text-xs text-on-surface-variant truncate">{item.context}</div>
+                            <span className="text-[11px] font-semibold text-accent-text">{item.year}</span>
+                            <div className="text-xs font-bold text-on-surface truncate">{item.title}</div>
+                            <div className="text-[11px] text-on-surface-variant truncate">{item.context}</div>
                           </div>
-                          <div className="flex gap-1.5 shrink-0">
-                            <button type="button" onClick={() => startEditAch(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
-                            <button type="button" onClick={() => handleDeleteAch(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                          <div className="flex gap-1.5">
+                            <button type="button" onClick={() => startEditAch(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-[11px] font-semibold">Edit</button>
+                            <button type="button" onClick={() => handleDeleteAch(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-[11px] font-semibold">Delete</button>
                           </div>
                         </div>
                       </div>
