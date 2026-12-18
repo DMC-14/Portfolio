@@ -40,6 +40,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
   const [checking, setChecking] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [tab, setTab] = useState('overview');
   const [flash, setFlash] = useState('');
   const [error, setError] = useState('');
@@ -100,17 +101,38 @@ export default function AdminDashboard({ data, onDataSaved }) {
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
       setChecking(false);
+      navigate('/admin/login', { replace: true });
       return;
     }
+    const verified = sessionStorage.getItem('admin_session_verified') === '1';
+    if (!verified) {
+      setChecking(false);
+      navigate('/admin/login', { replace: true });
+      return;
+    }
+    let active = true;
     supabase.auth.getSession().then(({ data: res }) => {
+      if (!active) return;
       if (!res.session) {
-        navigate('/admin/login');
+        sessionStorage.removeItem('admin_session_verified');
+        navigate('/admin/login', { replace: true });
       } else {
         setSession(res.session);
-        fetchPhotography().then(setPhotos);
+        fetchPhotography().then((rows) => { if (active) setPhotos(rows); });
       }
       setChecking(false);
     });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!nextSession) {
+        sessionStorage.removeItem('admin_session_verified');
+        setSession(null);
+        navigate('/admin/login', { replace: true });
+      }
+    });
+    return () => {
+      active = false;
+      sub?.subscription?.unsubscribe();
+    };
   }, [navigate]);
 
   const persist = async (nextData, msg) => {
@@ -129,8 +151,10 @@ export default function AdminDashboard({ data, onDataSaved }) {
   };
 
   const handleSignOut = async () => {
+    setConfirmSignOut(false);
+    sessionStorage.removeItem('admin_session_verified');
     if (supabase) await supabase.auth.signOut();
-    navigate('/admin/login');
+    navigate('/admin/login', { replace: true });
   };
 
   const handleSaveProfile = async (e) => {
@@ -667,7 +691,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
                   <span>{item.label}</span>
                 </button>
               ))}
-              <button type="button" onClick={handleSignOut} className="mt-1 flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-sm font-semibold text-red-500 hover:bg-surface-low">
+              <button type="button" onClick={() => { setMobileNavOpen(false); setConfirmSignOut(true); }} className="mt-1 flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-sm font-semibold text-red-500 hover:bg-surface-low">
                 <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
                 <span>Sign out</span>
               </button>
@@ -683,24 +707,40 @@ export default function AdminDashboard({ data, onDataSaved }) {
         className="hidden md:flex sticky top-0 h-screen bg-surface-card p-3.5 flex-col justify-between overflow-hidden shrink-0"
       >
         <div>
-          <div className="relative flex items-center h-11 px-1 mb-3">
-            <div className="w-8 h-8 rounded-full bg-surface-low flex items-center justify-center p-1.5 shrink-0">
-              <img src="/images/optimized/My_Logo.png" alt="Logo" className="w-full h-full object-contain" />
-            </div>
-            {sidebarOpen && <span className="ml-3 text-sm font-bold text-on-surface whitespace-nowrap">Portfolio Studio</span>}
-            <button
-              type="button"
-              onClick={() => setSidebarOpen((v) => !v)}
-              aria-label="Toggle sidebar"
-              className="absolute right-0 w-9 h-9 rounded-DEFAULT bg-surface-low hover:bg-surface-mid text-on-surface grid place-items-center"
-            >
-              <svg
-                className={`w-4 h-4 transition-transform duration-200 ${sidebarOpen ? '' : 'rotate-180'}`}
-                fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"
+          <div className={`flex items-center h-11 mb-3 ${sidebarOpen ? 'justify-between px-1' : 'justify-center'}`}>
+            {sidebarOpen ? (
+              <>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-surface-low flex items-center justify-center p-1.5 shrink-0">
+                    <img src="/images/optimized/My_Logo.png" alt="Logo" className="w-full h-full object-contain" />
+                  </div>
+                  <span className="text-sm font-bold text-on-surface whitespace-nowrap truncate">Portfolio Studio</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  aria-label="Collapse sidebar"
+                  title="Collapse sidebar"
+                  className="w-8 h-8 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface grid place-items-center shrink-0 transition-colors"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Expand sidebar"
+                title="Expand sidebar"
+                className="w-11 h-11 rounded-[14px] bg-surface-low hover:bg-surface-mid text-on-surface grid place-items-center shrink-0 transition-colors"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14.5 6.5 9 12l5.5 5.5" />
-              </svg>
-            </button>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            )}
           </div>
 
           <nav className="flex flex-col gap-1">
@@ -746,7 +786,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
             <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
             {sidebarOpen && <span className="ml-3">View live site</span>}
           </Link>
-          <button type="button" onClick={handleSignOut} className="flex items-center h-10 px-3 rounded-[14px] text-sm font-semibold text-on-surface-variant hover:text-red-500 hover:bg-surface-low whitespace-nowrap">
+          <button type="button" onClick={() => setConfirmSignOut(true)} className="flex items-center h-10 px-3 rounded-[14px] text-sm font-semibold text-on-surface-variant hover:text-red-500 hover:bg-surface-low whitespace-nowrap">
             <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
             {sidebarOpen && <span className="ml-3">Sign out</span>}
           </button>
@@ -1369,6 +1409,58 @@ export default function AdminDashboard({ data, onDataSaved }) {
         </AnimatePresence>
       </main>
       </div>
+
+      {/* Sign-out Confirmation Modal */}
+      <AnimatePresence>
+        {confirmSignOut && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setConfirmSignOut(false)}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 8 }}
+              transition={{ duration: 0.18, ease: APPLE_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-xl bg-surface-card border border-white/10 p-6 shadow-2xl flex flex-col gap-4"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-red-500/15 text-red-500 grid place-items-center shrink-0">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-on-surface">Sign out of Admin?</h3>
+                  <p className="text-xs text-on-surface-variant mt-0.5">You&apos;ll need to log in again to return to Portfolio Studio.</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmSignOut(false)}
+                  className="px-4 py-2 rounded-full bg-surface-low hover:bg-surface-mid text-xs font-semibold text-on-surface"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="px-4 py-2 rounded-full bg-red-500 hover:bg-red-600 text-xs font-semibold text-white"
+                >
+                  Confirm Sign Out
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

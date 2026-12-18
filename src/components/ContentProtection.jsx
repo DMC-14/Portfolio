@@ -12,6 +12,8 @@ export default function ContentProtection({ ownerName = 'Daniel Cabanas' }) {
       return;
     }
 
+    // Leaving /admin for any public site page locks admin access until a fresh login
+    sessionStorage.removeItem('admin_session_verified');
     document.body.classList.add('content-protected');
     let timer;
     const flashNotice = () => {

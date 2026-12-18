@@ -150,9 +150,9 @@ export default function Header({ profile, onToggleTheme }) {
 
           {isSupabaseConfigured ? (
             <Link
-              to="/admin"
-              title="Admin Dashboard"
-              aria-label="Admin Dashboard"
+              to="/admin/login"
+              title="Admin Login"
+              aria-label="Admin Login"
               className="btn-tactile w-10 h-10 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface flex items-center justify-center"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
