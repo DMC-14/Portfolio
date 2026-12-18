@@ -104,7 +104,10 @@ export default function AboutAndCredentials({
           </div>
 
           {/* Morphing Pill Tab Switcher */}
-          <div className="flex flex-wrap gap-2 p-1.5 rounded-full bg-surface-low self-start lg:self-auto" role="tablist">
+          <div
+            className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex gap-1.5 p-1.5 rounded-2xl sm:rounded-full bg-surface-low self-start lg:self-auto"
+            role="tablist"
+          >
             {credTabs.map((t) => {
               const active = credTab === t.key;
               return (
@@ -114,7 +117,9 @@ export default function AboutAndCredentials({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCredTab(t.key)}
-                  className={`relative px-4 py-2 rounded-full type-label-lg inline-flex items-center gap-2 transition-colors duration-200 ${
+                  className={`relative px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-full type-label-lg inline-flex items-center justify-center gap-2 transition-colors duration-200 ${
+                    t.key === 'experience' ? 'col-span-2 sm:col-span-1' : ''
+                  } ${
                     active ? 'text-[#0A0A0C]' : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
@@ -122,7 +127,7 @@ export default function AboutAndCredentials({
                     <motion.span
                       layoutId="credentials-tab-pill"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-accent"
+                      className="absolute inset-0 rounded-xl sm:rounded-full bg-accent"
                     />
                   )}
                   <span className="relative z-10">{t.label}</span>

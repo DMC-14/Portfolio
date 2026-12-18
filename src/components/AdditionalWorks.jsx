@@ -217,10 +217,7 @@ export default function AdditionalWorks({ additionalWorks }) {
     <section id="additional-works" className="py-16 lg:py-20 cv-auto">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div className="flex flex-col gap-2">
-          <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-low">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-            <span className="type-label-sm uppercase text-on-surface-variant">{current.badge}</span>
-          </div>
+          <span className="type-label-sm uppercase tracking-wider text-accent-text">{current.badge}</span>
           <h2 className="type-headline-lg text-on-surface">Additional Works</h2>
         </div>
 

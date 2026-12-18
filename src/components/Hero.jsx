@@ -51,15 +51,14 @@ export default function Hero({ profile, projects, heroPhotos, heroCutout }) {
       <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Left Column (6 cols) */}
         <div className="lg:col-span-6 flex flex-col gap-6">
-          <motion.div
+          <motion.span
             initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.45, ease: APPLE_EASE }}
-            className="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full bg-surface-low"
+            className="type-label-sm uppercase tracking-wider text-accent-text"
           >
-            <span className="w-2 h-2 rounded-full bg-accent" />
-            <span className="type-label-sm uppercase text-on-surface-variant">{profile.status}</span>
-          </motion.div>
+            {profile.status}
+          </motion.span>
 
           <BlurText text={profile.headline} className="type-display-lg text-on-surface" />
 

@@ -82,7 +82,10 @@ export default function ContentProtection({ ownerName = 'Daniel Cabanas' }) {
       aria-live="polite"
       className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] px-4 py-2 rounded-full bg-surface-card border border-white/15 shadow-2xl text-xs font-semibold text-on-surface flex items-center gap-2 pointer-events-none select-none"
     >
-      <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+      <svg className="w-3.5 h-3.5 text-accent-text shrink-0" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
       <span>Protected work &copy; {new Date().getFullYear()} {ownerName}</span>
     </div>
   );
