@@ -33,7 +33,7 @@ export default function Hero({ profile, projects, heroPhotos, heroCutout }) {
   const cutoutSrc = heroCutout || '';
 
   return (
-    <section id="hero" className="relative min-h-[calc(100vh-5rem)] flex items-center pt-4 pb-0 overflow-hidden">
+    <section id="hero" className="relative min-h-0 lg:min-h-[calc(100vh-5rem)] flex items-center pt-6 sm:pt-8 lg:pt-4 pb-12 lg:pb-0 overflow-hidden">
       {/* Foreground Self-Portrait Cutout anchored flush to the bottom of the Hero screen */}
       {cutoutSrc && (
         <motion.img
@@ -80,17 +80,22 @@ export default function Hero({ profile, projects, heroPhotos, heroCutout }) {
           >
             <a
               href="#work"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-accent text-[#0A0A0C] type-label-lg btn-tactile"
+              className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-accent text-[#0A0A0C] type-label-lg btn-tactile"
             >
               <span>Explore Selected Work</span>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <path d="M12 5v14" />
+                <path d="m19 12-7 7-7-7" />
               </svg>
             </a>
             <a
               href="#about"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-action-inverse text-on-action-inverse type-label-lg btn-tactile"
+              className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-action-inverse text-on-action-inverse type-label-lg btn-tactile"
             >
+              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M20 21a8 8 0 0 0-16 0" />
+              </svg>
               <span>About Me</span>
             </a>
           </motion.div>
@@ -99,19 +104,19 @@ export default function Hero({ profile, projects, heroPhotos, heroCutout }) {
             initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.5, delay: 0.55, ease: APPLE_EASE }}
-            className="grid grid-cols-3 gap-4 pt-4 max-w-lg"
+            className="grid grid-cols-3 gap-2.5 sm:gap-4 pt-4 max-w-lg"
           >
-            <div className="rounded-lg bg-surface-card p-4">
+            <div className="rounded-lg bg-surface-card p-3 sm:p-4">
               <div className="type-title-lg text-on-surface tabular-nums">
                 {String(projects.length).padStart(2, '0')}
               </div>
               <div className="type-label-sm text-on-surface-variant mt-0.5">Featured Works</div>
             </div>
-            <div className="rounded-lg bg-surface-card p-4">
+            <div className="rounded-lg bg-surface-card p-3 sm:p-4">
               <div className="type-title-lg text-on-surface tabular-nums">04</div>
               <div className="type-label-sm text-on-surface-variant mt-0.5">Disciplines</div>
             </div>
-            <div className="rounded-lg bg-surface-card p-4">
+            <div className="rounded-lg bg-surface-card p-3 sm:p-4">
               <div className="type-title-lg text-on-surface tabular-nums">2026</div>
               <div className="type-label-sm text-on-surface-variant mt-0.5">Portfolio Ed.</div>
             </div>
@@ -126,7 +131,7 @@ export default function Hero({ profile, projects, heroPhotos, heroCutout }) {
           className="lg:col-span-6 relative flex flex-col gap-3 w-full"
         >
           {/* Top Pair: shifted right, bottom-aligned */}
-          <div className="grid grid-cols-12 gap-3 w-[70%] self-end items-end">
+          <div className="grid grid-cols-12 gap-2.5 sm:gap-3 w-[88%] sm:w-[76%] lg:w-[70%] self-end items-end">
             <div className="col-span-6 overflow-hidden bg-surface-low">
               <img
                 src={photos[0]}
@@ -148,7 +153,7 @@ export default function Hero({ profile, projects, heroPhotos, heroCutout }) {
           </div>
 
           {/* Bottom Pair: shifted left, top-aligned */}
-          <div className="grid grid-cols-12 gap-3 w-[78%] self-start items-start">
+          <div className="grid grid-cols-12 gap-2.5 sm:gap-3 w-[92%] sm:w-[82%] lg:w-[78%] self-start items-start">
             <div className="col-span-7 overflow-hidden bg-surface-low">
               <img
                 src={photos[2]}

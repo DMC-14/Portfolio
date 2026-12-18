@@ -245,9 +245,9 @@ export default function AdditionalWorks({ additionalWorks }) {
         </div>
       </div>
 
-      <div className="rounded-xl bg-surface-card p-3 sm:p-4">
+      <div className="rounded-xl bg-surface-card p-2.5 sm:p-4">
         <div
-          className="w-full h-[420px] sm:h-[480px] md:h-[520px] flex gap-2.5 overflow-hidden select-none"
+          className="w-full h-[540px] sm:h-[460px] md:h-[520px] flex flex-col sm:flex-row gap-2.5 overflow-hidden select-none"
           onMouseLeave={() => setHoverIdx(-1)}
         >
           {current.items.map((item, idx) => {
@@ -298,10 +298,7 @@ export default function AdditionalWorks({ additionalWorks }) {
 
                   {!isExpanded ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                      <span
-                        className="type-label-sm uppercase tracking-wider text-on-surface-variant whitespace-nowrap"
-                        style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-                      >
+                      <span className="type-label-sm uppercase tracking-wider text-on-surface-variant whitespace-nowrap sm:[writing-mode:vertical-rl] sm:rotate-180">
                         {item.category}
                       </span>
                     </div>

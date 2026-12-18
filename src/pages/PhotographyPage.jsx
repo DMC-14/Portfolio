@@ -57,15 +57,23 @@ export default function PhotographyPage({ profile }) {
 
   return (
     <div className="min-h-screen flex flex-col justify-between">
-      <header
-        className="sticky top-0 z-40 will-change-transform"
-        style={{ backgroundColor: 'var(--surface-header)' }}
-      >
-        <div className="max-w-[1600px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
-          <Link to="/" className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface type-label-lg btn-tactile">
-            <span>&larr; Portfolio</span>
+      <header className="sticky top-0 z-40 will-change-transform topbar-frosted">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-20 flex items-center justify-between gap-3">
+          <Link to="/" className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface type-label-lg btn-tactile">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+              <path d="m12 19-7-7 7-7" />
+              <path d="M19 12H5" />
+            </svg>
+            <span>Portfolio</span>
           </Link>
-          <div className="flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-2 text-on-surface-variant type-label-sm uppercase tracking-wider">
+            <svg className="w-4 h-4 text-accent-text" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <span>Photography</span>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <SwitchButton showLabel={false} />
             <Link
               to="/admin"
@@ -73,15 +81,18 @@ export default function PhotographyPage({ profile }) {
               aria-label="Admin Dashboard"
               className="btn-tactile w-10 h-10 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface flex items-center justify-center"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V7l7-4z" />
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                <rect x="3" y="16" width="7" height="5" rx="1.5" />
               </svg>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1600px] mx-auto px-6 lg:px-10 py-10 lg:py-16">
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-16">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="flex flex-col gap-2">
             <span className="type-label-sm uppercase text-accent-text">Photography Archive</span>
@@ -133,10 +144,14 @@ export default function PhotographyPage({ profile }) {
         )}
       </main>
 
-      <footer className="w-full max-w-[1600px] mx-auto px-6 lg:px-10 py-8 flex items-center justify-between text-on-surface-variant type-body-md">
+      <footer className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-on-surface-variant type-body-md">
         <p className="tabular-nums">&copy; 2026 {profile?.name || 'Daniel Cabanas'}</p>
-        <Link to="/" className="type-label-sm hover:text-accent-text transition-colors">
-          Back to Home
+        <Link to="/" className="inline-flex items-center gap-1.5 type-label-sm hover:text-accent-text transition-colors">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+            <path d="m12 19-7-7 7-7" />
+            <path d="M19 12H5" />
+          </svg>
+          <span>Back to Home</span>
         </Link>
       </footer>
     </div>

@@ -179,7 +179,7 @@ export default function App() {
   };
 
   const homeView = (
-    <div className="min-h-screen flex flex-col justify-between relative">
+    <div className="min-h-screen flex flex-col justify-between relative overflow-x-clip">
       <Crosshair
         color="var(--on-surface)"
         targetEffect="lock"
@@ -190,7 +190,7 @@ export default function App() {
       />
       <Header profile={data.profile} onToggleTheme={toggleTheme} />
 
-      <main className="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-6 lg:px-10">
+      <main className="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
         <Hero
           profile={data.profile}
           projects={data.projects}
@@ -216,14 +216,19 @@ export default function App() {
             <p className="type-body-lg text-on-surface-variant max-w-prose">
               Available for opportunities. If you have an idea in mind, or just want to say hi, feel free to reach out.
             </p>
-            <div className="pt-2">
+            <div className="pt-2 w-full sm:w-auto flex justify-center">
               <a
                 href={`mailto:${data.profile.email}`}
-                className="btn-tactile inline-flex items-center gap-3 px-8 py-4 rounded-full bg-accent text-[#0A0A0C] type-label-lg"
+                className="btn-tactile inline-flex items-center gap-2.5 sm:gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-accent text-[#0A0A0C] type-label-lg max-w-full"
               >
-                <span>{data.profile.email}</span>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span className="truncate">{data.profile.email}</span>
+                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
                 </svg>
               </a>
             </div>
@@ -231,7 +236,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="w-full max-w-[1600px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-on-surface-variant type-body-md">
+      <footer className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-on-surface-variant type-body-md">
         <p className="tabular-nums">&copy; 2026 {data.profile.name}. All rights reserved.</p>
         <div className="flex items-center gap-5">
           <span>Designed with editorial intention.</span>

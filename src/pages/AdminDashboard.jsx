@@ -39,6 +39,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
   const [session, setSession] = useState(null);
   const [checking, setChecking] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [tab, setTab] = useState('overview');
   const [flash, setFlash] = useState('');
   const [error, setError] = useState('');
@@ -610,13 +611,76 @@ export default function AdminDashboard({ data, onDataSaved }) {
   if (checking) return <div className="min-h-screen flex items-center justify-center text-on-surface-variant">Loading Portfolio Studio...</div>;
   if (!isSupabaseConfigured || !session) return null;
 
+  const activeNavLabel = NAV_ITEMS.find((i) => i.key === tab)?.label || 'Dashboard';
+
   return (
-    <div className="min-h-screen flex">
-      {/* Collapsible Sidebar */}
+    <div className="min-h-screen flex flex-col md:flex-row">
+      {/* Frosted Mobile Topbar */}
+      <header className="md:hidden sticky top-0 z-40 topbar-frosted">
+        <div className="px-4 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-surface-card flex items-center justify-center p-1.5 shrink-0">
+              <img src="/images/optimized/My_Logo.png" alt="Logo" className="w-full h-full object-contain" />
+            </div>
+            <span className="text-sm font-bold text-on-surface truncate">{activeNavLabel}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <SwitchButton showLabel={false} />
+            <Link to="/" title="View live site" aria-label="View live site" className="w-9 h-9 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface grid place-items-center">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </Link>
+            <button
+              type="button"
+              aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileNavOpen((v) => !v)}
+              className="w-9 h-9 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface grid place-items-center"
+            >
+              {mobileNavOpen ? (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+              ) : (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              )}
+            </button>
+          </div>
+        </div>
+        {mobileNavOpen && (
+          <div className="px-4 pb-4">
+            <div className="rounded-xl bg-surface-card border border-white/10 p-2 flex flex-col gap-1 shadow-xl">
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    setTab(item.key);
+                    setMobileNavOpen(false);
+                  }}
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-sm font-semibold ${
+                    tab === item.key ? 'bg-accent text-[#0A0A0C]' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-low'
+                  }`}
+                >
+                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                    {item.icon}
+                  </svg>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+              <button type="button" onClick={handleSignOut} className="mt-1 flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-sm font-semibold text-red-500 hover:bg-surface-low">
+                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                <span>Sign out</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Collapsible Desktop Sidebar */}
       <motion.aside
         animate={{ width: sidebarOpen ? 248 : 74 }}
         transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-        className="sticky top-0 h-screen bg-surface-card p-3.5 flex flex-col justify-between overflow-hidden shrink-0"
+        className="hidden md:flex sticky top-0 h-screen bg-surface-card p-3.5 flex-col justify-between overflow-hidden shrink-0"
       >
         <div>
           <div className="relative flex items-center h-11 px-1 mb-3">
@@ -690,7 +754,21 @@ export default function AdminDashboard({ data, onDataSaved }) {
       </motion.aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 p-6 sm:p-10">
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="hidden md:flex sticky top-0 z-30 h-16 px-6 lg:px-10 items-center justify-between topbar-frosted">
+          <span className="text-sm font-bold text-on-surface">{activeNavLabel}</span>
+          <div className="flex items-center gap-2.5">
+            <Link to="/photography" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-low hover:bg-surface-mid text-xs font-semibold text-on-surface">
+              <span>Photography</span>
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg>
+            </Link>
+            <Link to="/" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent text-[#0A0A0C] text-xs font-semibold">
+              <span>Live Site</span>
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg>
+            </Link>
+          </div>
+        </header>
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-10">
         {flash && (
           <div className="mb-6 rounded-DEFAULT bg-surface-card px-5 py-3.5 text-sm font-semibold text-on-surface flex items-center gap-2.5">
             <span className="w-2 h-2 rounded-full bg-accent" />
@@ -1290,6 +1368,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
           </motion.div>
         </AnimatePresence>
       </main>
+      </div>
     </div>
   );
 }

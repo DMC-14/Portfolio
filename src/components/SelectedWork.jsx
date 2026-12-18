@@ -82,7 +82,7 @@ export default function SelectedWork({ projects, onOpenProject }) {
       </div>
 
       {/* True Natural Aspect Ratio Project Grid (Zero Cropping) */}
-      <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
+      <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6 items-start">
         <AnimatePresence mode="popLayout">
           {filtered.map((project, idx) => (
             <motion.article
@@ -119,8 +119,12 @@ export default function SelectedWork({ projects, onOpenProject }) {
                   <span className="type-mono-md text-accent-text">
                     {project.index} · {project.categoryLabel}
                   </span>
-                  <span className="type-label-sm text-on-surface-variant group-hover:text-on-surface transition-colors">
-                    Details &rarr;
+                  <span className="inline-flex items-center gap-1 type-label-sm text-on-surface-variant group-hover:text-on-surface transition-colors">
+                    <span>Details</span>
+                    <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                      <path d="M7 17 17 7" />
+                      <path d="M7 7h10v10" />
+                    </svg>
                   </span>
                 </div>
                 <h3 className="type-headline-md text-on-surface">{project.title}</h3>
@@ -182,9 +186,12 @@ export default function SelectedWork({ projects, onOpenProject }) {
                         <button
                           type="button"
                           onClick={() => setExpanded(null)}
-                          className="btn-tactile px-4 py-1.5 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface type-label-sm uppercase"
+                          className="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface type-label-sm uppercase"
                         >
-                          Close
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                            <path d="M18 6 6 18M6 6l12 12" />
+                          </svg>
+                          <span>Close</span>
                         </button>
                       </div>
 
@@ -228,17 +235,22 @@ export default function SelectedWork({ projects, onOpenProject }) {
                           className="btn-tactile inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-accent text-[#0A0A0C] type-label-lg"
                         >
                           <span>{getProjectCta(expanded)}</span>
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
+                          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                            <path d="M7 17 17 7" />
+                            <path d="M7 7h10v10" />
                           </svg>
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => setExpanded(null)}
-                        className="btn-tactile px-6 py-3.5 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface type-label-lg"
+                        className="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface type-label-lg"
                       >
-                        Back to Work
+                        <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                          <path d="m12 19-7-7 7-7" />
+                          <path d="M19 12H5" />
+                        </svg>
+                        <span>Back to Work</span>
                       </button>
                     </div>
                   </motion.div>
