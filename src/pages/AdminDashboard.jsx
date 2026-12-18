@@ -71,17 +71,22 @@ export default function AdminDashboard({ data, onDataSaved }) {
   const [projFile, setProjFile] = useState(null);
 
   // Experience & Education form state
-  const [expForm, setExpForm] = useState({ period: '', role: '', org: '', summary: '' });
+  const [editingExpIdx, setEditingExpIdx] = useState(null);
+  const [expForm, setExpForm] = useState({ period: '', role: '', org: '', summary: '', images: [] });
   const [expFiles, setExpFiles] = useState([]);
+  const [editingEduIdx, setEditingEduIdx] = useState(null);
   const [eduForm, setEduForm] = useState({ period: '', degree: '', school: '', summary: '' });
 
   // Certs & Achievements form state
+  const [editingCertIdx, setEditingCertIdx] = useState(null);
   const [certForm, setCertForm] = useState({ year: '', title: '', issuer: '', image: '' });
   const [certFile, setCertFile] = useState(null);
+  const [editingAchIdx, setEditingAchIdx] = useState(null);
   const [achForm, setAchForm] = useState({ year: '', title: '', context: '', summary: '', image: '' });
   const [achFile, setAchFile] = useState(null);
 
-  // Archive form state
+  // Archive (Additional Works) form state
+  const [editingArc, setEditingArc] = useState(null); // { category, index }
   const [arcForm, setArcForm] = useState({ category: 'blender', title: '', sub_category: '', engine: '', description: '', image: '' });
   const [arcFile, setArcFile] = useState(null);
 
@@ -276,7 +281,21 @@ export default function AdminDashboard({ data, onDataSaved }) {
     }
   };
 
-  const handleAddExperience = async (e) => {
+  // --- EXPERIENCE ---
+  const startEditExperience = (item, idx) => {
+    setEditingExpIdx(idx);
+    setExpForm({
+      period: item.period || '',
+      role: item.role || '',
+      org: item.org || '',
+      summary: item.summary || '',
+      images: item.images || [],
+    });
+    setExpFiles([]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSaveExperience = async (e) => {
     e.preventDefault();
     setSaving(true);
     setError('');
@@ -286,14 +305,245 @@ export default function AdminDashboard({ data, onDataSaved }) {
         const up = await uploadAsset(f, 'experience');
         uploadedUrls.push(up.url);
       }
-      const nextExp = [{ ...expForm, images: uploadedUrls }, ...(data.experience || [])];
-      await persist({ ...data, experience: nextExp }, 'Experience added.');
-      setExpForm({ period: '', role: '', org: '', summary: '' });
+      const entry = {
+        period: expForm.period,
+        role: expForm.role,
+        org: expForm.org,
+        summary: expForm.summary,
+        images: [...(expForm.images || []), ...uploadedUrls],
+      };
+      const prev = data.experience || [];
+      const nextExp =
+        editingExpIdx !== null
+          ? prev.map((item, i) => (i === editingExpIdx ? entry : item))
+          : [entry, ...prev];
+      await persist({ ...data, experience: nextExp }, editingExpIdx !== null ? 'Experience updated.' : 'Experience added.');
+      setEditingExpIdx(null);
+      setExpForm({ period: '', role: '', org: '', summary: '', images: [] });
       setExpFiles([]);
     } catch (err) {
       setError(err.message);
       setSaving(false);
     }
+  };
+
+  const handleDeleteExperience = async (idx) => {
+    if (!confirm('Delete this experience entry?')) return;
+    const nextExp = (data.experience || []).filter((_, i) => i !== idx);
+    if (editingExpIdx === idx) {
+      setEditingExpIdx(null);
+      setExpForm({ period: '', role: '', org: '', summary: '', images: [] });
+    }
+    await persist({ ...data, experience: nextExp }, 'Experience removed.');
+  };
+
+  // --- EDUCATION ---
+  const startEditEducation = (item, idx) => {
+    setEditingEduIdx(idx);
+    setEduForm({
+      period: item.period || '',
+      degree: item.degree || '',
+      school: item.school || '',
+      summary: item.summary || '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSaveEducation = async (e) => {
+    e.preventDefault();
+    const prev = data.education || [];
+    const nextEdu =
+      editingEduIdx !== null
+        ? prev.map((item, i) => (i === editingEduIdx ? { ...eduForm } : item))
+        : [{ ...eduForm }, ...prev];
+    await persist({ ...data, education: nextEdu }, editingEduIdx !== null ? 'Education updated.' : 'Education added.');
+    setEditingEduIdx(null);
+    setEduForm({ period: '', degree: '', school: '', summary: '' });
+  };
+
+  const handleDeleteEducation = async (idx) => {
+    if (!confirm('Delete this education entry?')) return;
+    const nextEdu = (data.education || []).filter((_, i) => i !== idx);
+    if (editingEduIdx === idx) {
+      setEditingEduIdx(null);
+      setEduForm({ period: '', degree: '', school: '', summary: '' });
+    }
+    await persist({ ...data, education: nextEdu }, 'Education removed.');
+  };
+
+  // --- CERTIFICATIONS ---
+  const startEditCert = (item, idx) => {
+    setEditingCertIdx(idx);
+    setCertForm({
+      year: item.year || '',
+      title: item.title || '',
+      issuer: item.issuer || '',
+      image: item.image || '',
+    });
+    setCertFile(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSaveCert = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      let imgUrl = certForm.image;
+      if (certFile) imgUrl = (await uploadAsset(certFile, 'credentials')).url;
+      const entry = { ...certForm, image: imgUrl };
+      const prev = data.certifications || [];
+      const nextCerts =
+        editingCertIdx !== null
+          ? prev.map((item, i) => (i === editingCertIdx ? { ...item, ...entry } : item))
+          : [entry, ...prev];
+      await persist({ ...data, certifications: nextCerts }, editingCertIdx !== null ? 'Certification updated.' : 'Certification added.');
+      setEditingCertIdx(null);
+      setCertForm({ year: '', title: '', issuer: '', image: '' });
+      setCertFile(null);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteCert = async (idx) => {
+    if (!confirm('Delete this certification?')) return;
+    const nextCerts = (data.certifications || []).filter((_, i) => i !== idx);
+    if (editingCertIdx === idx) {
+      setEditingCertIdx(null);
+      setCertForm({ year: '', title: '', issuer: '', image: '' });
+    }
+    await persist({ ...data, certifications: nextCerts }, 'Certification removed.');
+  };
+
+  // --- ACHIEVEMENTS ---
+  const startEditAch = (item, idx) => {
+    setEditingAchIdx(idx);
+    setAchForm({
+      year: item.year || '',
+      title: item.title || '',
+      context: item.context || '',
+      summary: item.summary || '',
+      image: item.image || '',
+    });
+    setAchFile(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSaveAch = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      let imgUrl = achForm.image;
+      if (achFile) imgUrl = (await uploadAsset(achFile, 'credentials')).url;
+      const entry = { ...achForm, image: imgUrl };
+      const prev = data.achievements || [];
+      const nextAchs =
+        editingAchIdx !== null
+          ? prev.map((item, i) => (i === editingAchIdx ? { ...item, ...entry } : item))
+          : [entry, ...prev];
+      await persist({ ...data, achievements: nextAchs }, editingAchIdx !== null ? 'Achievement updated.' : 'Achievement added.');
+      setEditingAchIdx(null);
+      setAchForm({ year: '', title: '', context: '', summary: '', image: '' });
+      setAchFile(null);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteAch = async (idx) => {
+    if (!confirm('Delete this achievement?')) return;
+    const nextAchs = (data.achievements || []).filter((_, i) => i !== idx);
+    if (editingAchIdx === idx) {
+      setEditingAchIdx(null);
+      setAchForm({ year: '', title: '', context: '', summary: '', image: '' });
+    }
+    await persist({ ...data, achievements: nextAchs }, 'Achievement removed.');
+  };
+
+  // --- ADDITIONAL WORKS (ARCHIVE) ---
+  const startEditArchive = (category, item, idx) => {
+    setEditingArc({ category, index: idx });
+    setArcForm({
+      category,
+      title: item.title || '',
+      sub_category: item.category || '',
+      engine: item.engine || '',
+      description: item.description || '',
+      image: item.image || '',
+    });
+    setArcFile(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSaveArchive = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      let imgUrl = arcForm.image;
+      if (arcFile) imgUrl = (await uploadAsset(arcFile, 'archive')).url;
+
+      const nextWorks = { ...(data.additionalWorks || {}) };
+      const targetCat = arcForm.category;
+
+      if (editingArc) {
+        const oldCat = editingArc.category;
+        const updatedItem = {
+          title: arcForm.title,
+          category: arcForm.sub_category,
+          engine: arcForm.engine,
+          description: arcForm.description,
+          image: imgUrl,
+        };
+
+        if (oldCat === targetCat) {
+          nextWorks[targetCat] = (nextWorks[targetCat] || []).map((item, i) =>
+            i === editingArc.index ? { ...item, ...updatedItem } : item
+          );
+        } else {
+          // Moved to a different category: remove from old & append to new
+          nextWorks[oldCat] = (nextWorks[oldCat] || [])
+            .filter((_, i) => i !== editingArc.index)
+            .map((item, i) => ({ ...item, slot: String(i + 1).padStart(2, '0') }));
+          const dest = nextWorks[targetCat] || [];
+          nextWorks[targetCat] = [...dest, { slot: String(dest.length + 1).padStart(2, '0'), ...updatedItem }];
+        }
+      } else {
+        const prevCat = nextWorks[targetCat] || [];
+        nextWorks[targetCat] = [
+          ...prevCat,
+          {
+            slot: String(prevCat.length + 1).padStart(2, '0'),
+            title: arcForm.title,
+            category: arcForm.sub_category,
+            engine: arcForm.engine,
+            description: arcForm.description,
+            image: imgUrl,
+          },
+        ];
+      }
+
+      await persist({ ...data, additionalWorks: nextWorks }, editingArc ? 'Archive item updated.' : 'Archive item added.');
+      setEditingArc(null);
+      setArcForm({ category: 'blender', title: '', sub_category: '', engine: '', description: '', image: '' });
+      setArcFile(null);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteArchive = async (category, idx) => {
+    if (!confirm('Delete this archive item?')) return;
+    const nextCat = (data.additionalWorks?.[category] || [])
+      .filter((_, i) => i !== idx)
+      .map((item, i) => ({ ...item, slot: String(i + 1).padStart(2, '0') }));
+    if (editingArc && editingArc.category === category && editingArc.index === idx) {
+      setEditingArc(null);
+      setArcForm({ category: 'blender', title: '', sub_category: '', engine: '', description: '', image: '' });
+    }
+    await persist({ ...data, additionalWorks: { ...(data.additionalWorks || {}), [category]: nextCat } }, 'Archive item removed.');
   };
 
   const handleAddEducation = async (e) => {
@@ -737,69 +987,304 @@ export default function AdminDashboard({ data, onDataSaved }) {
 
             {/* ADDITIONAL WORKS */}
             {tab === 'archive' && (
-              <form onSubmit={handleAddArchive} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4 max-w-3xl">
-                <h1 className="text-2xl font-bold text-on-surface">Add to Additional Works</h1>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <select value={arcForm.category} onChange={(e) => setArcForm({ ...arcForm, category: e.target.value })} className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0">
-                    <option value="blender">Blender</option>
-                    <option value="animation">Animation</option>
-                    <option value="photography">Photography</option>
-                    <option value="graphic">Graphic Design</option>
-                  </select>
-                  <input value={arcForm.title} onChange={(e) => setArcForm({ ...arcForm, title: e.target.value })} required placeholder="Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={arcForm.sub_category} onChange={(e) => setArcForm({ ...arcForm, sub_category: e.target.value })} required placeholder="Label (e.g. Hard Surface)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input type="file" accept="image/*" onChange={(e) => setArcFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+              <div className="flex flex-col gap-8">
+                <form onSubmit={handleSaveArchive} className="rounded-xl bg-surface-card p-6 sm:p-8 flex flex-col gap-4 max-w-3xl">
+                  <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-bold text-on-surface">
+                      {editingArc ? `Edit Archive Item: ${arcForm.title}` : 'Add to Additional Works'}
+                    </h1>
+                    {editingArc && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingArc(null);
+                          setArcFile(null);
+                          setArcForm({ category: 'blender', title: '', sub_category: '', engine: '', description: '', image: '' });
+                        }}
+                        className="text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+                      >
+                        Cancel Edit
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <select value={arcForm.category} onChange={(e) => setArcForm({ ...arcForm, category: e.target.value })} className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0">
+                      <option value="blender">Blender</option>
+                      <option value="animation">Animation</option>
+                      <option value="photography">Photography</option>
+                      <option value="graphic">Graphic Design</option>
+                    </select>
+                    <input value={arcForm.title} onChange={(e) => setArcForm({ ...arcForm, title: e.target.value })} required placeholder="Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={arcForm.sub_category} onChange={(e) => setArcForm({ ...arcForm, sub_category: e.target.value })} required placeholder="Label (e.g. Hard Surface)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={arcForm.engine} onChange={(e) => setArcForm({ ...arcForm, engine: e.target.value })} placeholder="Engine / Spec (e.g. Cycles, 35mm)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input type="file" accept="image/*" onChange={(e) => setArcFile(e.target.files?.[0] || null)} className="sm:col-span-2 px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  </div>
+                  {arcForm.image && (
+                    <div className="flex items-center gap-3 text-xs text-on-surface-variant">
+                      <img src={arcForm.image} alt="Current" className="w-14 h-14 rounded-DEFAULT object-cover bg-surface-low" />
+                      <button type="button" onClick={() => setArcForm({ ...arcForm, image: '' })} className="text-red-500 font-semibold">Remove image</button>
+                    </div>
+                  )}
+                  <textarea rows="2" value={arcForm.description} onChange={(e) => setArcForm({ ...arcForm, description: e.target.value })} placeholder="Short description" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                  <button type="submit" disabled={saving} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">
+                    {saving ? 'Saving...' : editingArc ? 'Save Changes' : '+ Add to Archive'}
+                  </button>
+                </form>
+
+                <div className="flex flex-col gap-6">
+                  {Object.entries(CAT_LABELS).map(([catKey, catLabel]) => {
+                    const items = data.additionalWorks?.[catKey] || [];
+                    if (!items.length) return null;
+                    return (
+                      <div key={catKey} className="flex flex-col gap-3">
+                        <h2 className="text-sm font-bold uppercase tracking-wider text-accent-text">{catLabel} ({items.length})</h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {items.map((item, idx) => (
+                            <div key={`${catKey}-${idx}`} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
+                              {item.image && <img src={item.image} alt={item.title} className="w-full h-36 object-cover bg-surface-low" />}
+                              <div className="p-4 flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <span className="text-xs font-semibold text-accent-text tabular-nums">{item.slot} · {item.category}</span>
+                                  <div className="text-sm font-bold text-on-surface truncate">{item.title}</div>
+                                  {item.description && <p className="text-xs text-on-surface-variant line-clamp-2 mt-1">{item.description}</p>}
+                                </div>
+                                <div className="flex gap-1.5 shrink-0">
+                                  <button type="button" onClick={() => startEditArchive(catKey, item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
+                                  <button type="button" onClick={() => handleDeleteArchive(catKey, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <textarea rows="2" value={arcForm.description} onChange={(e) => setArcForm({ ...arcForm, description: e.target.value })} placeholder="Short description" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                <button type="submit" disabled={saving} className="btn-tactile self-start px-6 py-3 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add to Archive</button>
-              </form>
+              </div>
             )}
 
             {/* EXPERIENCE & EDUCATION */}
             {tab === 'experience' && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <form onSubmit={handleAddExperience} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
-                  <h2 className="text-lg font-bold text-on-surface">Add Experience</h2>
-                  <input value={expForm.period} onChange={(e) => setExpForm({ ...expForm, period: e.target.value })} required placeholder="Period (e.g. 2025)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={expForm.role} onChange={(e) => setExpForm({ ...expForm, role: e.target.value })} required placeholder="Role / Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={expForm.org} onChange={(e) => setExpForm({ ...expForm, org: e.target.value })} required placeholder="Organization" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <textarea rows="2" value={expForm.summary} onChange={(e) => setExpForm({ ...expForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input type="file" accept="image/*" multiple onChange={(e) => setExpFiles(Array.from(e.target.files || []))} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add Experience</button>
-                </form>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                {/* Experience Column */}
+                <div className="flex flex-col gap-5">
+                  <form onSubmit={handleSaveExperience} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-lg font-bold text-on-surface">{editingExpIdx !== null ? 'Edit Experience' : 'Add Experience'}</h2>
+                      {editingExpIdx !== null && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingExpIdx(null);
+                            setExpFiles([]);
+                            setExpForm({ period: '', role: '', org: '', summary: '', images: [] });
+                          }}
+                          className="text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+                        >
+                          Cancel Edit
+                        </button>
+                      )}
+                    </div>
+                    <input value={expForm.period} onChange={(e) => setExpForm({ ...expForm, period: e.target.value })} required placeholder="Period (e.g. 2025)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={expForm.role} onChange={(e) => setExpForm({ ...expForm, role: e.target.value })} required placeholder="Role / Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={expForm.org} onChange={(e) => setExpForm({ ...expForm, org: e.target.value })} required placeholder="Organization" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <textarea rows="3" value={expForm.summary} onChange={(e) => setExpForm({ ...expForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    {expForm.images?.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {expForm.images.map((url, i) => (
+                          <div key={i} className="relative w-16 h-16 rounded-DEFAULT overflow-hidden bg-surface-low">
+                            <img src={url} alt="" className="w-full h-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => setExpForm({ ...expForm, images: expForm.images.filter((_, j) => j !== i) })}
+                              className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-xs grid place-items-center"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <input type="file" accept="image/*" multiple onChange={(e) => setExpFiles(Array.from(e.target.files || []))} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">
+                      {saving ? 'Saving...' : editingExpIdx !== null ? 'Save Changes' : '+ Add Experience'}
+                    </button>
+                  </form>
 
-                <form onSubmit={handleAddEducation} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
-                  <h2 className="text-lg font-bold text-on-surface">Add Education</h2>
-                  <input value={eduForm.period} onChange={(e) => setEduForm({ ...eduForm, period: e.target.value })} required placeholder="Period (e.g. 2023 — 2027)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={eduForm.degree} onChange={(e) => setEduForm({ ...eduForm, degree: e.target.value })} required placeholder="Degree / Program" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={eduForm.school} onChange={(e) => setEduForm({ ...eduForm, school: e.target.value })} required placeholder="School / University" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <textarea rows="2" value={eduForm.summary} onChange={(e) => setEduForm({ ...eduForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add Education</button>
-                </form>
+                  <div className="flex flex-col gap-3">
+                    {(data.experience || []).map((item, idx) => (
+                      <div key={idx} className="rounded-xl bg-surface-card p-4 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="text-xs font-semibold text-accent-text">{item.period}</span>
+                          <div className="text-sm font-bold text-on-surface">{item.role}</div>
+                          <div className="text-xs text-on-surface-variant">{item.org}</div>
+                        </div>
+                        <div className="flex gap-1.5 shrink-0">
+                          <button type="button" onClick={() => startEditExperience(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
+                          <button type="button" onClick={() => handleDeleteExperience(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Education Column */}
+                <div className="flex flex-col gap-5">
+                  <form onSubmit={handleSaveEducation} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-lg font-bold text-on-surface">{editingEduIdx !== null ? 'Edit Education' : 'Add Education'}</h2>
+                      {editingEduIdx !== null && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingEduIdx(null);
+                            setEduForm({ period: '', degree: '', school: '', summary: '' });
+                          }}
+                          className="text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+                        >
+                          Cancel Edit
+                        </button>
+                      )}
+                    </div>
+                    <input value={eduForm.period} onChange={(e) => setEduForm({ ...eduForm, period: e.target.value })} required placeholder="Period (e.g. 2023 — 2027)" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={eduForm.degree} onChange={(e) => setEduForm({ ...eduForm, degree: e.target.value })} required placeholder="Degree / Program" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={eduForm.school} onChange={(e) => setEduForm({ ...eduForm, school: e.target.value })} required placeholder="School / University" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <textarea rows="3" value={eduForm.summary} onChange={(e) => setEduForm({ ...eduForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">
+                      {saving ? 'Saving...' : editingEduIdx !== null ? 'Save Changes' : '+ Add Education'}
+                    </button>
+                  </form>
+
+                  <div className="flex flex-col gap-3">
+                    {(data.education || []).map((item, idx) => (
+                      <div key={idx} className="rounded-xl bg-surface-card p-4 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="text-xs font-semibold text-accent-text">{item.period}</span>
+                          <div className="text-sm font-bold text-on-surface">{item.degree}</div>
+                          <div className="text-xs text-on-surface-variant">{item.school}</div>
+                        </div>
+                        <div className="flex gap-1.5 shrink-0">
+                          <button type="button" onClick={() => startEditEducation(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
+                          <button type="button" onClick={() => handleDeleteEducation(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
 
             {/* CERTS & AWARDS */}
             {tab === 'credentials' && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <form onSubmit={handleAddCert} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
-                  <h2 className="text-lg font-bold text-on-surface">Add Certification</h2>
-                  <input value={certForm.year} onChange={(e) => setCertForm({ ...certForm, year: e.target.value })} required placeholder="Year" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={certForm.title} onChange={(e) => setCertForm({ ...certForm, title: e.target.value })} required placeholder="Certificate Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={certForm.issuer} onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })} required placeholder="Issuer" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input type="file" accept="image/*" onChange={(e) => setCertFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add Certification</button>
-                </form>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                {/* Certifications Column */}
+                <div className="flex flex-col gap-5">
+                  <form onSubmit={handleSaveCert} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-lg font-bold text-on-surface">{editingCertIdx !== null ? 'Edit Certification' : 'Add Certification'}</h2>
+                      {editingCertIdx !== null && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCertIdx(null);
+                            setCertFile(null);
+                            setCertForm({ year: '', title: '', issuer: '', image: '' });
+                          }}
+                          className="text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+                        >
+                          Cancel Edit
+                        </button>
+                      )}
+                    </div>
+                    <input value={certForm.year} onChange={(e) => setCertForm({ ...certForm, year: e.target.value })} required placeholder="Year" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={certForm.title} onChange={(e) => setCertForm({ ...certForm, title: e.target.value })} required placeholder="Certificate Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={certForm.issuer} onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })} required placeholder="Issuer" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    {certForm.image && (
+                      <div className="flex items-center gap-3 text-xs text-on-surface-variant">
+                        <img src={certForm.image} alt="Current" className="w-14 h-14 rounded-DEFAULT object-cover bg-surface-low" />
+                        <button type="button" onClick={() => setCertForm({ ...certForm, image: '' })} className="text-red-500 font-semibold">Remove image</button>
+                      </div>
+                    )}
+                    <input type="file" accept="image/*" onChange={(e) => setCertFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">
+                      {saving ? 'Saving...' : editingCertIdx !== null ? 'Save Changes' : '+ Add Certification'}
+                    </button>
+                  </form>
 
-                <form onSubmit={handleAddAch} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
-                  <h2 className="text-lg font-bold text-on-surface">Add Achievement</h2>
-                  <input value={achForm.year} onChange={(e) => setAchForm({ ...achForm, year: e.target.value })} required placeholder="Year" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={achForm.title} onChange={(e) => setAchForm({ ...achForm, title: e.target.value })} required placeholder="Achievement Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input value={achForm.context} onChange={(e) => setAchForm({ ...achForm, context: e.target.value })} required placeholder="Event / Context" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <textarea rows="2" value={achForm.summary} onChange={(e) => setAchForm({ ...achForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <input type="file" accept="image/*" onChange={(e) => setAchFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
-                  <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">+ Add Achievement</button>
-                </form>
+                  <div className="flex flex-col gap-3">
+                    {(data.certifications || []).map((item, idx) => (
+                      <div key={idx} className="rounded-xl bg-surface-card p-4 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          {item.image && <img src={item.image} alt={item.title} className="w-12 h-12 rounded-DEFAULT object-cover bg-surface-low shrink-0" />}
+                          <div className="min-w-0">
+                            <span className="text-xs font-semibold text-accent-text">{item.year}</span>
+                            <div className="text-sm font-bold text-on-surface truncate">{item.title}</div>
+                            <div className="text-xs text-on-surface-variant truncate">{item.issuer}</div>
+                          </div>
+                        </div>
+                        <div className="flex gap-1.5 shrink-0">
+                          <button type="button" onClick={() => startEditCert(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
+                          <button type="button" onClick={() => handleDeleteCert(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Achievements Column */}
+                <div className="flex flex-col gap-5">
+                  <form onSubmit={handleSaveAch} className="rounded-xl bg-surface-card p-6 flex flex-col gap-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-lg font-bold text-on-surface">{editingAchIdx !== null ? 'Edit Achievement' : 'Add Achievement'}</h2>
+                      {editingAchIdx !== null && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingAchIdx(null);
+                            setAchFile(null);
+                            setAchForm({ year: '', title: '', context: '', summary: '', image: '' });
+                          }}
+                          className="text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+                        >
+                          Cancel Edit
+                        </button>
+                      )}
+                    </div>
+                    <input value={achForm.year} onChange={(e) => setAchForm({ ...achForm, year: e.target.value })} required placeholder="Year" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={achForm.title} onChange={(e) => setAchForm({ ...achForm, title: e.target.value })} required placeholder="Achievement Title" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <input value={achForm.context} onChange={(e) => setAchForm({ ...achForm, context: e.target.value })} required placeholder="Event / Context" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <textarea rows="3" value={achForm.summary} onChange={(e) => setAchForm({ ...achForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    {achForm.image && (
+                      <div className="flex items-center gap-3 text-xs text-on-surface-variant">
+                        <img src={achForm.image} alt="Current" className="w-14 h-14 rounded-DEFAULT object-cover bg-surface-low" />
+                        <button type="button" onClick={() => setAchForm({ ...achForm, image: '' })} className="text-red-500 font-semibold">Remove image</button>
+                      </div>
+                    )}
+                    <input type="file" accept="image/*" onChange={(e) => setAchFile(e.target.files?.[0] || null)} className="px-4 py-2.5 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
+                    <button type="submit" disabled={saving} className="btn-tactile self-start px-5 py-2.5 rounded-full bg-accent text-[#0A0A0C] text-sm font-semibold">
+                      {saving ? 'Saving...' : editingAchIdx !== null ? 'Save Changes' : '+ Add Achievement'}
+                    </button>
+                  </form>
+
+                  <div className="flex flex-col gap-3">
+                    {(data.achievements || []).map((item, idx) => (
+                      <div key={idx} className="rounded-xl bg-surface-card p-4 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          {item.image && <img src={item.image} alt={item.title} className="w-12 h-12 rounded-DEFAULT object-cover bg-surface-low shrink-0" />}
+                          <div className="min-w-0">
+                            <span className="text-xs font-semibold text-accent-text">{item.year}</span>
+                            <div className="text-sm font-bold text-on-surface truncate">{item.title}</div>
+                            <div className="text-xs text-on-surface-variant truncate">{item.context}</div>
+                          </div>
+                        </div>
+                        <div className="flex gap-1.5 shrink-0">
+                          <button type="button" onClick={() => startEditAch(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
+                          <button type="button" onClick={() => handleDeleteAch(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </motion.div>
