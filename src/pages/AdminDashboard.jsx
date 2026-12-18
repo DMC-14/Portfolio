@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import SwitchButton from '../components/SwitchButton';
 import {
@@ -650,12 +650,6 @@ export default function AdminDashboard({ data, onDataSaved }) {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <SwitchButton showLabel={false} />
-            <Link to="/" title="View live site" aria-label="View live site" className="w-9 h-9 rounded-full bg-surface-low hover:bg-surface-mid text-on-surface grid place-items-center">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                <path d="M7 17 17 7" />
-                <path d="M7 7h10v10" />
-              </svg>
-            </Link>
             <button
               type="button"
               aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
@@ -778,14 +772,6 @@ export default function AdminDashboard({ data, onDataSaved }) {
             <SwitchButton showLabel={false} />
             {sidebarOpen && <span className="ml-3 text-sm font-semibold text-on-surface-variant">Theme</span>}
           </div>
-          <Link to="/photography" className="flex items-center h-10 px-3 rounded-[14px] text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-low whitespace-nowrap">
-            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
-            {sidebarOpen && <span className="ml-3">Photography Page</span>}
-          </Link>
-          <Link to="/" className="flex items-center h-10 px-3 rounded-[14px] text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-low whitespace-nowrap">
-            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
-            {sidebarOpen && <span className="ml-3">View live site</span>}
-          </Link>
           <button type="button" onClick={() => setConfirmSignOut(true)} className="flex items-center h-10 px-3 rounded-[14px] text-sm font-semibold text-on-surface-variant hover:text-red-500 hover:bg-surface-low whitespace-nowrap">
             <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
             {sidebarOpen && <span className="ml-3">Sign out</span>}
@@ -797,16 +783,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="hidden md:flex sticky top-0 z-30 h-16 px-6 lg:px-10 items-center justify-between topbar-frosted">
           <span className="text-sm font-bold text-on-surface">{activeNavLabel}</span>
-          <div className="flex items-center gap-2.5">
-            <Link to="/photography" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-low hover:bg-surface-mid text-xs font-semibold text-on-surface">
-              <span>Photography</span>
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg>
-            </Link>
-            <Link to="/" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent text-[#0A0A0C] text-xs font-semibold">
-              <span>Live Site</span>
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg>
-            </Link>
-          </div>
+          <span className="text-xs font-semibold text-on-surface-variant">Portfolio Studio</span>
         </header>
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-10">
         {flash && (
