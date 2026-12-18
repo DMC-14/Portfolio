@@ -78,7 +78,7 @@ export default function ContentProtection({ ownerName = 'Daniel Cabanas' }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] px-4 py-2 rounded-full bg-surface-card/95 border border-white/10 shadow-xl text-xs font-semibold text-on-surface flex items-center gap-2 pointer-events-none select-none"
+      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] px-4 py-2 rounded-full bg-surface-card border border-white/15 shadow-2xl text-xs font-semibold text-on-surface flex items-center gap-2 pointer-events-none select-none"
     >
       <span className="w-1.5 h-1.5 rounded-full bg-accent" />
       <span>Protected work &copy; {new Date().getFullYear()} {ownerName}</span>

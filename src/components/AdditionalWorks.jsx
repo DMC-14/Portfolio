@@ -47,7 +47,7 @@ function ExpandDetails({ item, active }) {
         },
         borderRadius: SPRING_CONFIG,
       }}
-      className="max-w-full overflow-hidden bg-surface-card/95 border border-white/10 shadow-lg self-start"
+      className="max-w-full overflow-hidden bg-surface-card border border-white/15 shadow-lg self-start"
     >
       <div ref={contentRef} className="relative px-3.5 py-2">
         <motion.button
