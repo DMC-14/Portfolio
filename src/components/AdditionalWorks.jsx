@@ -47,7 +47,7 @@ function ExpandDetails({ item, active }) {
         },
         borderRadius: SPRING_CONFIG,
       }}
-      className="max-w-full overflow-hidden bg-surface-card/90 backdrop-blur-md border border-white/10 shadow-lg self-start"
+      className="max-w-full overflow-hidden bg-surface-card/95 border border-white/10 shadow-lg self-start"
     >
       <div ref={contentRef} className="relative px-3.5 py-2">
         <motion.button
@@ -76,24 +76,21 @@ function ExpandDetails({ item, active }) {
             <motion.div
               initial={{
                 opacity: 0,
-                filter: 'blur(8px)',
-                y: 28,
+                y: 16,
               }}
               animate={{
                 opacity: 1,
-                filter: 'blur(0px)',
                 y: 0,
                 transition: {
                   type: 'spring',
-                  duration: 0.4,
+                  duration: 0.35,
                   bounce: 0,
-                  delay: 0.25,
+                  delay: 0.2,
                 },
               }}
               exit={{
                 opacity: 0,
-                filter: 'blur(8px)',
-                y: 12,
+                y: 8,
               }}
               transition={{
                 type: 'spring',
@@ -263,32 +260,22 @@ export default function AdditionalWorks({ additionalWorks }) {
                 onClick={() => setHoverIdx(idx)}
                 style={{
                   flex: `${w} 1 0%`,
-                  transition: 'flex 460ms cubic-bezier(0.25, 1.15, 0.45, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  transition: 'flex 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  willChange: 'flex',
+                  contain: 'layout paint',
                 }}
                 className={`relative h-full overflow-hidden cursor-pointer rounded-lg ${
                   hoverIdx === idx ? 'bg-surface-mid' : 'bg-surface-low'
                 }`}
               >
                 {item.image && (
-                  <>
-                    {isExpanded && (
-                      <img
-                        src={item.image}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-30 pointer-events-none"
-                      />
-                    )}
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      decoding="async"
-                      className={`absolute inset-0 w-full h-full transition-all duration-300 ${
-                        isExpanded ? 'object-contain p-2' : 'object-cover'
-                      }`}
-                    />
-                  </>
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-contain p-1.5"
+                  />
                 )}
                 {item.image && (
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none" />
