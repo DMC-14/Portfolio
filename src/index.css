@@ -122,3 +122,28 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
         scroll-behavior: auto !important;
     }
 }
+
+/* Public content protection (disabled automatically on /admin) */
+body.content-protected img,
+body.content-protected video,
+body.content-protected canvas {
+    -webkit-user-drag: none;
+    user-drag: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+@media print {
+    body.content-protected * {
+        display: none !important;
+    }
+    body.content-protected::before {
+        content: "This portfolio content is copyright protected and cannot be printed.";
+        display: block !important;
+        padding: 48px;
+        font-size: 16px;
+        color: #111;
+        text-align: center;
+    }
+}

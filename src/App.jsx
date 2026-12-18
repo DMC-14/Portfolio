@@ -7,6 +7,7 @@ import AdditionalWorks from './components/AdditionalWorks';
 import AboutAndCredentials from './components/AboutAndCredentials';
 import Modals from './components/Modals';
 import Crosshair from './components/Crosshair';
+import ContentProtection from './components/ContentProtection';
 import PhotographyPage from './pages/PhotographyPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
@@ -249,6 +250,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ContentProtection ownerName={data.profile?.name} />
       <Routes>
         <Route path="/" element={homeView} />
         <Route path="/photography" element={<PhotographyPage profile={data.profile} />} />
