@@ -1,4 +1,153 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+
+const SPRING_CONFIG = {
+  type: 'spring',
+  stiffness: 200,
+  damping: 22,
+  mass: 1.2,
+};
+
+function ExpandDetails({ item, active }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const contentRef = useRef(null);
+  const [measuredHeight, setMeasuredHeight] = useState(0);
+
+  useEffect(() => {
+    if (!active) setIsOpen(false);
+  }, [active]);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const update = () => setMeasuredHeight(el.offsetHeight);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isOpen, item]);
+
+  return (
+    <motion.div
+      onClick={(e) => e.stopPropagation()}
+      initial={{ borderRadius: 24 }}
+      animate={{
+        width: isOpen ? 290 : 112,
+        height: measuredHeight > 0 ? measuredHeight : 'auto',
+        borderRadius: isOpen ? 20 : 24,
+      }}
+      transition={{
+        height: {
+          ...SPRING_CONFIG,
+          delay: isOpen ? 0.2 : 0,
+        },
+        width: {
+          ...SPRING_CONFIG,
+          delay: isOpen ? 0 : 0.25,
+        },
+        borderRadius: SPRING_CONFIG,
+      }}
+      className="max-w-full overflow-hidden bg-surface-card/90 backdrop-blur-md border border-white/10 shadow-lg self-start"
+    >
+      <div ref={contentRef} className="relative px-3.5 py-2">
+        <motion.button
+          type="button"
+          layout="position"
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="flex w-full items-center gap-1.5 text-on-surface-variant transition-colors hover:text-on-surface focus:outline-none"
+        >
+          <motion.div
+            animate={{ rotate: isOpen ? 0 : -90 }}
+            transition={{ duration: 0.2, ease: 'easeOut', delay: 0.2 }}
+            className="flex items-center justify-center shrink-0"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+            </svg>
+          </motion.div>
+
+          <span className="text-sm font-semibold tracking-tight text-on-surface whitespace-nowrap">
+            Details
+          </span>
+        </motion.button>
+
+        <AnimatePresence initial={false} mode="popLayout">
+          {isOpen && (
+            <motion.div
+              initial={{
+                opacity: 0,
+                filter: 'blur(8px)',
+                y: 28,
+              }}
+              animate={{
+                opacity: 1,
+                filter: 'blur(0px)',
+                y: 0,
+                transition: {
+                  type: 'spring',
+                  duration: 0.4,
+                  bounce: 0,
+                  delay: 0.25,
+                },
+              }}
+              exit={{
+                opacity: 0,
+                filter: 'blur(8px)',
+                y: 12,
+              }}
+              transition={{
+                type: 'spring',
+                duration: 0.35,
+                bounce: 0,
+              }}
+              className="w-[260px] max-w-full overflow-hidden"
+            >
+              <div className="mt-2.5 pl-1 pb-1.5 grid grid-cols-2 gap-x-3 gap-y-3">
+                <div className="col-span-2">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                    Title
+                  </div>
+                  <div className="mt-0.5 text-sm font-bold tracking-tight text-on-surface">
+                    {item.title}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                    Label
+                  </div>
+                  <div className="mt-0.5 text-xs font-semibold text-accent-text">
+                    {item.category || '—'}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                    {item.engine ? 'Spec' : 'Slot'}
+                  </div>
+                  <div className="mt-0.5 text-xs font-semibold text-on-surface">
+                    {item.engine || `#${item.slot}`}
+                  </div>
+                </div>
+
+                {item.description && (
+                  <div className="col-span-2">
+                    <div className="text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                      Description
+                    </div>
+                    <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">
+                      {item.description}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+}
 
 const CATEGORIES = {
   blender: {
@@ -158,10 +307,12 @@ export default function AdditionalWorks({ additionalWorks }) {
                       </span>
                     </div>
                   ) : (
-                    <div className="flex flex-col gap-2">
-                      <span className="type-label-sm uppercase text-accent-text">{item.category}</span>
-                      <h4 className="type-title-lg text-on-surface">{item.title}</h4>
-                      <p className="type-body-md text-on-surface-variant line-clamp-2">{item.description}</p>
+                    <div className="flex flex-col gap-2.5">
+                      <ExpandDetails item={item} active={isExpanded} />
+                      <div className="flex flex-col gap-0.5">
+                        <span className="type-label-sm uppercase text-accent-text">{item.category}</span>
+                        <h4 className="type-title-lg text-on-surface">{item.title}</h4>
+                      </div>
                     </div>
                   )}
                 </div>
