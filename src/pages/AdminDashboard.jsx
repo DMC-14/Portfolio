@@ -1021,7 +1021,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
                   </div>
                   {arcForm.image && (
                     <div className="flex items-center gap-3 text-xs text-on-surface-variant">
-                      <img src={arcForm.image} alt="Current" className="w-14 h-14 rounded-DEFAULT object-cover bg-surface-low" />
+                      <img src={arcForm.image} alt="Current" className="max-h-28 w-auto h-auto rounded-DEFAULT bg-surface-low block" />
                       <button type="button" onClick={() => setArcForm({ ...arcForm, image: '' })} className="text-red-500 font-semibold">Remove image</button>
                     </div>
                   )}
@@ -1038,10 +1038,10 @@ export default function AdminDashboard({ data, onDataSaved }) {
                     return (
                       <div key={catKey} className="flex flex-col gap-3">
                         <h2 className="text-sm font-bold uppercase tracking-wider text-accent-text">{catLabel} ({items.length})</h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                           {items.map((item, idx) => (
                             <div key={`${catKey}-${idx}`} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
-                              {item.image && <img src={item.image} alt={item.title} className="w-full h-36 object-cover bg-surface-low" />}
+                              {item.image && <img src={item.image} alt={item.title} className="w-full h-auto block bg-surface-low" />}
                               <div className="p-4 flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <span className="text-xs font-semibold text-accent-text tabular-nums">{item.slot} · {item.category}</span>
@@ -1092,8 +1092,8 @@ export default function AdminDashboard({ data, onDataSaved }) {
                     {expForm.images?.length > 0 && (
                       <div className="flex flex-wrap gap-2">
                         {expForm.images.map((url, i) => (
-                          <div key={i} className="relative w-16 h-16 rounded-DEFAULT overflow-hidden bg-surface-low">
-                            <img src={url} alt="" className="w-full h-full object-cover" />
+                          <div key={i} className="relative rounded-DEFAULT overflow-hidden bg-surface-low">
+                            <img src={url} alt="" className="max-h-24 w-auto h-auto block" />
                             <button
                               type="button"
                               onClick={() => setExpForm({ ...expForm, images: expForm.images.filter((_, j) => j !== i) })}
@@ -1201,7 +1201,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
                     <input value={certForm.issuer} onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })} required placeholder="Issuer" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                     {certForm.image && (
                       <div className="flex items-center gap-3 text-xs text-on-surface-variant">
-                        <img src={certForm.image} alt="Current" className="w-14 h-14 rounded-DEFAULT object-cover bg-surface-low" />
+                        <img src={certForm.image} alt="Current" className="max-h-28 w-auto h-auto rounded-DEFAULT bg-surface-low block" />
                         <button type="button" onClick={() => setCertForm({ ...certForm, image: '' })} className="text-red-500 font-semibold">Remove image</button>
                       </div>
                     )}
@@ -1213,18 +1213,18 @@ export default function AdminDashboard({ data, onDataSaved }) {
 
                   <div className="flex flex-col gap-3">
                     {(data.certifications || []).map((item, idx) => (
-                      <div key={idx} className="rounded-xl bg-surface-card p-4 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          {item.image && <img src={item.image} alt={item.title} className="w-12 h-12 rounded-DEFAULT object-cover bg-surface-low shrink-0" />}
+                      <div key={idx} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
+                        {item.image && <img src={item.image} alt={item.title} className="w-full h-auto block bg-surface-low" />}
+                        <div className="p-4 flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <span className="text-xs font-semibold text-accent-text">{item.year}</span>
                             <div className="text-sm font-bold text-on-surface truncate">{item.title}</div>
                             <div className="text-xs text-on-surface-variant truncate">{item.issuer}</div>
                           </div>
-                        </div>
-                        <div className="flex gap-1.5 shrink-0">
-                          <button type="button" onClick={() => startEditCert(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
-                          <button type="button" onClick={() => handleDeleteCert(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                          <div className="flex gap-1.5 shrink-0">
+                            <button type="button" onClick={() => startEditCert(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
+                            <button type="button" onClick={() => handleDeleteCert(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -1256,7 +1256,7 @@ export default function AdminDashboard({ data, onDataSaved }) {
                     <textarea rows="3" value={achForm.summary} onChange={(e) => setAchForm({ ...achForm, summary: e.target.value })} placeholder="Summary" className="px-4 py-3 rounded-DEFAULT bg-surface-low text-sm text-on-surface border-0" />
                     {achForm.image && (
                       <div className="flex items-center gap-3 text-xs text-on-surface-variant">
-                        <img src={achForm.image} alt="Current" className="w-14 h-14 rounded-DEFAULT object-cover bg-surface-low" />
+                        <img src={achForm.image} alt="Current" className="max-h-28 w-auto h-auto rounded-DEFAULT bg-surface-low block" />
                         <button type="button" onClick={() => setAchForm({ ...achForm, image: '' })} className="text-red-500 font-semibold">Remove image</button>
                       </div>
                     )}
@@ -1268,18 +1268,18 @@ export default function AdminDashboard({ data, onDataSaved }) {
 
                   <div className="flex flex-col gap-3">
                     {(data.achievements || []).map((item, idx) => (
-                      <div key={idx} className="rounded-xl bg-surface-card p-4 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          {item.image && <img src={item.image} alt={item.title} className="w-12 h-12 rounded-DEFAULT object-cover bg-surface-low shrink-0" />}
+                      <div key={idx} className="rounded-xl bg-surface-card overflow-hidden flex flex-col">
+                        {item.image && <img src={item.image} alt={item.title} className="w-full h-auto block bg-surface-low" />}
+                        <div className="p-4 flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <span className="text-xs font-semibold text-accent-text">{item.year}</span>
                             <div className="text-sm font-bold text-on-surface truncate">{item.title}</div>
                             <div className="text-xs text-on-surface-variant truncate">{item.context}</div>
                           </div>
-                        </div>
-                        <div className="flex gap-1.5 shrink-0">
-                          <button type="button" onClick={() => startEditAch(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
-                          <button type="button" onClick={() => handleDeleteAch(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                          <div className="flex gap-1.5 shrink-0">
+                            <button type="button" onClick={() => startEditAch(item, idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:bg-accent hover:text-[#0A0A0C] text-xs font-semibold">Edit</button>
+                            <button type="button" onClick={() => handleDeleteAch(idx)} className="px-2.5 py-1 rounded-full bg-surface-low hover:text-red-500 text-xs font-semibold">Delete</button>
+                          </div>
                         </div>
                       </div>
                     ))}
